@@ -6,7 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 
-import com.eduar2tc.calculator.data.Repositories.CalculationRepository;
+import com.eduar2tc.calculator.data.repositories.CalculationRepository;
 import com.eduar2tc.calculator.models.Calculation;
 
 import java.util.List;

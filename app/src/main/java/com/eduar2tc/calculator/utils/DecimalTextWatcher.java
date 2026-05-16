@@ -27,45 +27,56 @@ public class DecimalTextWatcher implements TextWatcher {
 
     @Override
     public void afterTextChanged(Editable editable) {
-        String originalString = editable.toString();
-        if (originalString.isEmpty()) return;
-
+        String original = editable.toString();
+        if (original.isEmpty()) return;
         editText.removeTextChangedListener(this);
-
         try {
-            int selectionStart = editText.getSelectionStart();
-            String cleanString = originalString.replace(",", "");
-
-            // Split numbers and operators using regex
-            String[] tokens = cleanString.split("(?<=[+\\-×÷%])|(?=[+\\-×÷%])");
-            StringBuilder formattedString = new StringBuilder();
-
+            int cursor = editText.getSelectionStart();
+            String clean = original.replace(",", "");
+            String[] tokens = clean.split("(?<=[+\\−×÷%])|(?=[+\\−×÷%])");
+            StringBuilder result = new StringBuilder();
+            String ops = "+−×÷%";
             for (String token : tokens) {
-                if (token.matches("[+\\-×÷%]")) {
-                    formattedString.append(token);
-                } else if (!token.isEmpty()) {
-                    formattedString.append(formatNumber(token));
+                if (token.isEmpty()) continue;
+                if (!token.matches("[+\\−×÷%]")) {
+                    result.append(formatNumber(token));
+                    continue;
                 }
+                int len = result.length();
+                if (len == 0 && token.equals("−")) {
+                    result.append(token); // allow initial '-'
+                    continue;
+                }
+                if (len == 0) continue;
+                char prev = result.charAt(len - 1);
+                boolean prevIsOp = ops.indexOf(prev) >= 0;
+                if (!prevIsOp) {
+                    result.append(token);
+                    continue;
+                }
+                if (token.equals("-") && prev != '−') {
+                    result.append(token); // allow op + '-'
+                    continue;
+                }
+                if (!token.equals("−") && prev != token.charAt(0)) {
+                    result.setCharAt(len - 1, token.charAt(0)); // replace previous op
+                }
+                // else: ignore repeated op or double '-'
             }
-
-            String finalString = formattedString.toString();
-            editText.setText(finalString);
-
-            // Restore cursor adjusting for length changes
-            int diff = finalString.length() - originalString.length();
-            int newCursor = Math.max(0, Math.min(finalString.length(), selectionStart + diff));
+            String finalStr = result.toString();
+            editText.setText(finalStr);
+            int diff = finalStr.length() - original.length();
+            int newCursor = Math.max(0, Math.min(finalStr.length(), cursor + diff));
             editText.setSelection(newCursor);
-
         } catch (Exception e) {
-            e.printStackTrace();
+            // do nothing
         }
-
         editText.addTextChangedListener(this);
     }
 
 
     private String formatNumber(String number) {
-        if (number.isEmpty() || number.equals("-")) return number;
+        if (number.isEmpty() || number.equals("−")) return number;
         // If it ends with . or .0 or .00 etc, don't fully format - return as is
         if (number.endsWith(".") || number.matches(".*\\.0+$")) {
             return number;
@@ -86,5 +97,4 @@ public class DecimalTextWatcher implements TextWatcher {
             return number;
         }
     }
-
 }

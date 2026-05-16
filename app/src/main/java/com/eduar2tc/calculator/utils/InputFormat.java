@@ -90,14 +90,14 @@ public class InputFormat {
     public static void checkDecimalPoint(EditText editText, Button buttonClicked) {
         String currentText = editText.getText().toString();
 
-        if (currentText.isEmpty() || currentText.matches(".*[+\\-×÷]$")) {
+        if (currentText.isEmpty() || currentText.matches(".*[+\\−×÷]$")) {
             int start = editText.getSelectionStart();
             int end = editText.getSelectionEnd();
             editText.getText().replace(Math.min(start, end), Math.max(start, end), ZERO + DECIMAL_POINT);
             return;
         }
 
-        String[] operands = currentText.split("[+\\-×÷]");
+        String[] operands = currentText.split("[+\\−×÷]");
         String lastOperand = operands[operands.length - 1];
 
         if (!lastOperand.contains(DECIMAL_POINT)) {

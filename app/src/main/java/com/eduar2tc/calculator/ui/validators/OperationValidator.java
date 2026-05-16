@@ -55,12 +55,12 @@ public class OperationValidator {
         String last2Chars = editable.subSequence(editable.length() - 2, editable.length()).toString();
 
         // Permitir "+-" para números negativos (ej: 5+-3)
-        if (last2Chars.equals("+-")) {
+        if (last2Chars.equals("+−")) {
             return false;
         }
 
         // Detectar operadores dobles inválidos: ++, --, ××, ÷÷, +×, etc.
-        if (last2Chars.matches("([+\\-×÷])[+×÷]") || last2Chars.matches("([×÷])\\-")) {
+        if (last2Chars.matches("([+\\−×÷])[+×÷]") || last2Chars.matches("([×÷])\\−")) {
             editable.delete(editable.length() - 1, editable.length());
             return true;
         }
@@ -74,7 +74,7 @@ public class OperationValidator {
     private static boolean endsWithOperator(String expression) {
         if (expression.isEmpty()) return false;
         String lastChar = expression.substring(expression.length() - 1);
-        return lastChar.matches("[+\\-×÷]");
+        return lastChar.matches("[+\\−×÷]");
     }
 
     public static class ValidationResult {

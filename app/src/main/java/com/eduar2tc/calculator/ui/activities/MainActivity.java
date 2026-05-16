@@ -4,12 +4,18 @@ import static com.eduar2tc.calculator.R.*;
 
 import android.annotation.SuppressLint;
 import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.Spannable;
 import android.text.TextWatcher;
+import android.text.style.AbsoluteSizeSpan;
+import android.text.style.ReplacementSpan;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -21,6 +27,7 @@ import android.widget.HorizontalScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
@@ -118,6 +125,7 @@ public class MainActivity extends AppCompatActivity implements TopSheetBehavior.
 
         editText.requestFocus();
         editText.setShowSoftInputOnFocus(false);
+        textViewResult.setShowSoftInputOnFocus(false);
         editText.setText("");
         textViewResult.setText("");
     }
@@ -172,10 +180,6 @@ public class MainActivity extends AppCompatActivity implements TopSheetBehavior.
             }
         });
 
-        // TextView Result listener
-        textViewResult.setClickable(true);
-        textViewResult.setOnClickListener(v -> hideKeyboard(textViewResult));
-
         // Button listeners
         initializeButtons();
     }
@@ -226,6 +230,37 @@ public class MainActivity extends AppCompatActivity implements TopSheetBehavior.
         } else if (id == OPERATOR_EQUAL) {
             handleEqualOperation();
         }
+        formatearOperadores(editText);
+    }
+    private void formatearOperadores(EditText editText) {
+        float operatorSizePx = spToPx(50f);
+        float numberSizePx   = spToPx(70f);
+        int marginPx = dpToPx(3);
+
+        Editable editable = editText.getText();
+
+        OperatorSpan[] oldOperatorSpans = editable.getSpans(0, editable.length(), OperatorSpan.class);
+        for (OperatorSpan span : oldOperatorSpans) editable.removeSpan(span);
+
+        AbsoluteSizeSpan[] oldSizeSpans = editable.getSpans(0, editable.length(), AbsoluteSizeSpan.class);
+        for (AbsoluteSizeSpan span : oldSizeSpans) editable.removeSpan(span);
+
+        for (int i = 0; i < editable.length(); i++) {
+            char c = editable.charAt(i);
+            if (c == '+' || c == '−' || c == '×' || c == '÷' || c == '%' || c == '.') {
+                editable.setSpan(
+                        new OperatorSpan(marginPx, operatorSizePx),
+                        i, i + 1,
+                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                );
+            } else {
+                editable.setSpan(
+                        new AbsoluteSizeSpan((int) numberSizePx),
+                        i, i + 1,
+                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                );
+            }
+        }
     }
 
     private void handleEqualOperation() {
@@ -240,11 +275,6 @@ public class MainActivity extends AppCompatActivity implements TopSheetBehavior.
             animationController.performResultAnimation();
             lastValidResult = ""; //reset last valid result
         }
-    }
-
-    private void hideKeyboard(View view) {
-        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-        if (imm != null) imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
     }
 
     private void preventLockScreen() {
@@ -312,5 +342,52 @@ public class MainActivity extends AppCompatActivity implements TopSheetBehavior.
         if (animationController != null) {
             animationController.cancelAnimations();
         }
+    }
+
+    // Utility: convert SP to PX
+    private float spToPx(float sp) {
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, getResources().getDisplayMetrics());
+    }
+    // Utility: convert DP to PX
+    private int dpToPx(float dp) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics());
+    }
+}
+
+class OperatorSpan extends ReplacementSpan {
+    private int margin;
+    private float textSize;
+    private Paint paint;
+
+    public OperatorSpan(int margin, float textSize) {
+        this.margin = margin;
+        this.textSize = textSize;
+        this.paint = new Paint();
+    }
+
+    @Override
+    public int getSize(@NonNull Paint paint, CharSequence text, int start, int end, @Nullable Paint.FontMetricsInt fm) {
+        this.paint.set(paint);
+        this.paint.setTextSize(textSize);
+        float width = this.paint.measureText(text, start, end);
+        return (int) (width + margin * 2);
+    }
+
+    @Override
+    public void draw(@NonNull Canvas canvas, CharSequence text, int start, int end,
+                     float x, int top, int y, int bottom, @NonNull Paint paint) {
+        this.paint.set(paint);
+        this.paint.setTextSize(textSize);
+
+        // Calcular la posición vertical centrada
+        Paint.FontMetrics fm = this.paint.getFontMetrics();
+        float textHeight = fm.descent - fm.ascent;
+        float lineHeight = bottom - top;
+
+        // Centrar verticalmente
+        float centerY = top + (lineHeight / 2) + (textHeight / 2) - fm.descent;
+
+        // Dibujar el operador centrado
+        canvas.drawText(text, start, end, x + margin, centerY, this.paint);
     }
 }

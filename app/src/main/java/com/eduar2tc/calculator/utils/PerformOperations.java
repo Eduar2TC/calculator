@@ -10,24 +10,52 @@ import com.itis.libs.parserng.android.expressParser.MathExpression;
 
 public class PerformOperations {
 
+    // U+2212, U+00D7, U+00F7 (mathematical symbols for UI)
+    private static final String MATH_MINUS = "−";
+    private static final String MATH_MULTIPLY = "×";
+    private static final String MATH_DIVIDE = "÷";
+
+    private static final String CODE_MINUS = "-";
+    private static final String CODE_MULTIPLY = "*";
+    private static final String CODE_DIVIDE = "/";
+
     public static String performOperation(String expression) {
         if (expression == null || expression.isEmpty()) return "";
 
         try {
-            String sanitized = expression.replace(",", "")
-                    .replace("\u00d7", "*")
-                    .replace("\u00f7", "/");
+            String sanitized = toCodeSyntax(expression);
 
             MathExpression mathExpression = new MathExpression(sanitized);
             String result = mathExpression.solve();
 
-            if (result == null || result.toLowerCase().contains("nan") || result.toLowerCase().contains("infinity")) {
+            if (isInvalidResult(result)) {
                 return "Error";
             }
-            return InputFormat.formatResult(result);
+
+            String formatted = InputFormat.formatResult(result);
+            return toMathSyntax(formatted);
+
         } catch (Exception e) {
             return "Error";
         }
+    }
+
+    private static String toCodeSyntax(String expression) {
+        return expression
+                .replace(",", "")
+                .replace(MATH_MULTIPLY, CODE_MULTIPLY)
+                .replace(MATH_DIVIDE, CODE_DIVIDE)
+                .replace(MATH_MINUS, CODE_MINUS);
+    }
+
+    private static String toMathSyntax(String result) {
+        return result.replace(CODE_MINUS, MATH_MINUS);
+    }
+
+    private static boolean isInvalidResult(String result) {
+        if (result == null) return true;
+        String lower = result.toLowerCase();
+        return lower.contains("nan") || lower.contains("infinity");
     }
 
     public static void performBackOperation(EditText editText, TextView textView) {
@@ -60,7 +88,7 @@ public class PerformOperations {
     }
 
     public static boolean containsOperator(String expression) {
-        return expression.matches(".*[+\\-\u00d7\u00f7%*].*");
+        return expression.matches(".*[+\\−\u00d7\u00f7%*].*");
     }
 
     // THIS METHOD WAS PROBLEMATIC - FIXED
@@ -101,16 +129,16 @@ public class PerformOperations {
     }
 
     private static boolean isOperator(String s) {
-        return s.matches("[+\\-\u00d7\u00f7%]");
+        return s.matches("[+\\−\u00d7\u00f7%]");
     }
 
     public static void toggleSign(EditText editText) {
         String currentText = editText.getText().toString();
         if (currentText.isEmpty()) return;
-        if (currentText.startsWith("-")) {
+        if (currentText.startsWith("−")) {
             editText.setText(currentText.substring(1));
         } else {
-            editText.setText("-" + currentText);
+            editText.setText("−" + currentText);
         }
         editText.setSelection(editText.getText().length());
     }

@@ -1,4 +1,4 @@
-package com.eduar2tc.calculator.data.Repositories;
+package com.eduar2tc.calculator.data.repositories;
 
 import android.content.Context;
 
