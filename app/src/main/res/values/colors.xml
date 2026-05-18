@@ -1,44 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--Default colors -->
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <!--App Light colors -->
-    <color name="nav_bar_background_color">#FBFFF1</color>
-    <color name="text_view_background_color">#FBFFF1</color>
-    <color name="edit_text_color">#222223</color>
-    <color name="text_view_color">#3F51B5</color>
-    <color name="buttons_background_color">#f2f8f8</color>
-    <color name="buttons_operators_top_color">#e1ebec</color>
-    <color name="buttons_operators_right_color">#f24032</color>
-    <color name="text_button_color">#1a2225</color>
-    <color name="buttons_text_right_color">#ffeed1</color>
-    <color name="popup_background_color">#FBFFF1</color>
-    <color name="dialog_bg_color">@color/white</color>
-    <color name="toolbar_background_color">#FBFFF1</color>
-    <color name="status_app_bar_background_color">#FBFFF1</color>
-    <color name="ripple_color">#80FFFFFF</color>
-    <color name="card_view_background_color">#e1ebec</color>
-    <color name="dialog_title_color">#232b2e</color>
-    <color name="scroll_view_bg_color">#BDB9B9</color>
-    <color name="overflow_menu_item_text_color">#1A2225</color>
-    <!-- Top sheet colors -->
-    <color name="top_sheet_background_color">#f2f8f8</color>
-    <color name="top_sheet_handle_color">#1a2225</color>
-   <color name="history_divider_color">#CFD8DC</color>
+    <!--
+        DAY MODE — Seed color: Blue #3B82F6
+        Superficies claras y luminosas
+    -->
+    <color name="text_view_background_color">#F5F5F5</color>
+    <color name="buttons_background_color">#FFFFFF</color>
+    <color name="buttons_digit_color">#E8E8E8</color>
 
-   <!-- Section header colors -->
-   <color name="section_header_background">#00FFFFFF</color>
-   <color name="section_header_text_color">#8A8A8A</color>
-    <!-- Accent color for controls in Settings (Light mode) -->
-    <color name="settings_accent_color">#F06457</color>
-    <!-- Inactive track color for the Slider in day mode (softer than the accent) -->
-    <color name="slider_track_inactive">#80B0B0B0</color>
-    <!-- Title color for the Toolbar in Settings (day mode = black) -->
-    <color name="settings_toolbar_title_color">#FF000000</color>
+    <!-- Texto -->
+    <color name="edit_text_color">#1F2937</color>
+    <color name="text_view_color">#4B5563</color>
+    <color name="text_button_color">#1F2937</color>
+
+    <!-- Botones operadores superiores (⌫ C %) — surface variant -->
+    <color name="buttons_operators_top_color">#E0E7FF</color>
+
+    <!-- Botones operadores derechos (÷ × − + =) — primary blue -->
+    <color name="buttons_operators_right_color">#3B82F6</color>
+    <color name="buttons_text_right_color">#FFFFFF</color>
+
+    <!-- Navegación / status -->
+    <color name="nav_bar_background_color">#FFFFFF</color>
+    <color name="status_app_bar_background_color">#F5F5F5</color>
+    <color name="toolbar_background_color">#F5F5F5</color>
+
+    <!-- Popups / diálogos -->
+    <color name="popup_background_color">#FFFFFF</color>
+    <color name="dialog_bg_color">#FFFFFF</color>
+    <color name="dialog_title_color">#1F2937</color>
+
+    <!-- Ripple -->
+    <color name="ripple_color">#1F3B82F6</color>
+
+    <!-- Cards / sheets -->
+    <color name="card_view_background_color">#E0E7FF</color>
+    <color name="top_sheet_background_color">#F5F5F5</color>
+    <color name="top_sheet_handle_color">#9CA3AF</color>
+    <color name="history_divider_color">#D1D5DB</color>
+
+    <!-- Section headers -->
+    <color name="section_header_background">#00000000</color>
+    <color name="section_header_text_color">#6B7280</color>
+
+    <!-- Overflow / scroll -->
+    <color name="overflow_menu_item_text_color">#1F2937</color>
+    <color name="scroll_view_bg_color">#F5F5F5</color>
+
+    <!-- Settings -->
+    <color name="settings_accent_color">#3B82F6</color>
+    <color name="settings_toolbar_title_color">#1F2937</color>
+    <color name="slider_track_inactive">#D1D5DB</color>
 </resources>
