@@ -48,7 +48,7 @@ public class PerformOperations {
                 .replace(MATH_MINUS, CODE_MINUS);
     }
 
-    private static String toMathSyntax(String result) {
+    public static String toMathSyntax(String result) {
         return result.replace(CODE_MINUS, MATH_MINUS);
     }
 
