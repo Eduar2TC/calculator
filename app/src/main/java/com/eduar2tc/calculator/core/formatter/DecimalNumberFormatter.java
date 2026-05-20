@@ -29,7 +29,7 @@ public class DecimalNumberFormatter implements NumberFormatter {
 
         if (value == Math.floor(value) && Math.abs(value) < 1e15) {
             long longValue = Math.round(value);
-            return useThousandsSeparator ?
+            return useThousandsSeparator ? 
                 String.format(Locale.US, "%,d", longValue) :
                 String.valueOf(longValue);
         }
@@ -54,7 +54,7 @@ public class DecimalNumberFormatter implements NumberFormatter {
     private String addThousandsSeparator(String value) {
         String sign = "";
         String work = value;
-
+        
         if (work.startsWith("-")) {
             sign = "-";
             work = work.substring(1);
@@ -84,4 +84,3 @@ public class DecimalNumberFormatter implements NumberFormatter {
         return "Decimal";
     }
 }
-

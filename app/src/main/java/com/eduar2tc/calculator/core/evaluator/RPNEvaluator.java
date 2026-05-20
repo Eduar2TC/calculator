@@ -21,11 +21,11 @@ public class RPNEvaluator {
             if (token.type == Token.Type.NUMBER) {
                 try {
                     double value = Double.parseDouble(token.value);
-
+                    
                     if (Double.isInfinite(value) || Double.isNaN(value)) {
                         throw new ValidationException("Número fuera de rango");
                     }
-
+                    
                     stack.push(value);
                 } catch (NumberFormatException e) {
                     throw new ValidationException("Número inválido: " + token.value);
@@ -69,4 +69,3 @@ public class RPNEvaluator {
         return stack.pop();
     }
 }
-

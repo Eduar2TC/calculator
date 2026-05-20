@@ -14,7 +14,7 @@ public class TokenizerTest {
     public void testSimpleNumber() throws ValidationException {
         Tokenizer tokenizer = new Tokenizer("5");
         List<Token> tokens = tokenizer.tokenize();
-
+        
         assertEquals(2, tokens.size());
         assertEquals(Token.Type.NUMBER, tokens.get(0).type);
         assertEquals("5", tokens.get(0).value);
@@ -24,7 +24,7 @@ public class TokenizerTest {
     public void testDecimalNumber() throws ValidationException {
         Tokenizer tokenizer = new Tokenizer("5.5");
         List<Token> tokens = tokenizer.tokenize();
-
+        
         assertEquals(2, tokens.size());
         assertEquals("5.5", tokens.get(0).value);
     }
@@ -33,7 +33,7 @@ public class TokenizerTest {
     public void testSimpleAddition() throws ValidationException {
         Tokenizer tokenizer = new Tokenizer("5+3");
         List<Token> tokens = tokenizer.tokenize();
-
+        
         assertEquals(4, tokens.size());
         assertEquals("5", tokens.get(0).value);
         assertEquals(Token.Type.OPERATOR, tokens.get(1).type);
@@ -44,7 +44,7 @@ public class TokenizerTest {
     public void testDivision() throws ValidationException {
         Tokenizer tokenizer = new Tokenizer("6/3");
         List<Token> tokens = tokenizer.tokenize();
-
+        
         assertTrue(tokens.stream()
                 .anyMatch(t -> t.type == Token.Type.OPERATOR && "/".equals(t.value)));
     }
@@ -53,7 +53,7 @@ public class TokenizerTest {
     public void testParentheses() throws ValidationException {
         Tokenizer tokenizer = new Tokenizer("(5+3)");
         List<Token> tokens = tokenizer.tokenize();
-
+        
         assertTrue(tokens.stream().anyMatch(t -> t.type == Token.Type.L_PAREN));
         assertTrue(tokens.stream().anyMatch(t -> t.type == Token.Type.R_PAREN));
     }
@@ -68,8 +68,7 @@ public class TokenizerTest {
     public void testLeadingDecimal() throws ValidationException {
         Tokenizer tokenizer = new Tokenizer(".5");
         List<Token> tokens = tokenizer.tokenize();
-
+        
         assertEquals("0.5", tokens.get(0).value);
     }
 }
-

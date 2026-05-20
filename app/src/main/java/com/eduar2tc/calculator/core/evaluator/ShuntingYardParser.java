@@ -41,7 +41,7 @@ public class ShuntingYardParser {
 
                 case UNARY_MINUS:
                     if (token.value.equals("-")) {
-                        if (previousToken == null ||
+                        if (previousToken == null || 
                             previousToken.type == Token.Type.OPERATOR ||
                             previousToken.type == Token.Type.L_PAREN ||
                             previousToken.type == Token.Type.UNARY_MINUS) {
@@ -63,7 +63,7 @@ public class ShuntingYardParser {
                         if (topOp.type != Token.Type.OPERATOR) break;
 
                         Operation topOperation = opRegistry.getOperation(topOp.value);
-
+                        
                         boolean shouldPop = false;
                         if (op.isLeftAssociative()) {
                             shouldPop = op.getPrecedence() <= topOperation.getPrecedence();
@@ -77,7 +77,7 @@ public class ShuntingYardParser {
                             break;
                         }
                     }
-
+                    
                     operatorStack.push(token);
                     break;
 
@@ -114,4 +114,3 @@ public class ShuntingYardParser {
         return output;
     }
 }
-

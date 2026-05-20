@@ -64,4 +64,3 @@ public class ExpressionValidatorTest {
         assertTrue(result.isValid);
     }
 }
-

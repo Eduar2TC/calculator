@@ -8,4 +8,3 @@ public interface Operation {
     boolean isLeftAssociative();
     double evaluate(double a, double b) throws ValidationException;
 }
-

@@ -18,4 +18,3 @@ public class Token {
         return String.format("Token(%s, '%s')", type, value);
     }
 }
-

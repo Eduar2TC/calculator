@@ -1,7 +1,7 @@
 package com.eduar2tc.calculator.core.evaluator;
 
 public class ExpressionValidator {
-
+    
     public static class ValidationResult {
         public final boolean isValid;
         public final String errorMessage;
@@ -58,22 +58,22 @@ public class ExpressionValidator {
                 }
             }
         }
-
+        
         if (count > 0) {
             return ValidationResult.invalid("Paréntesis sin cerrar");
         }
-
+        
         return ValidationResult.valid();
     }
 
     private ValidationResult validateDecimalPoints(String expr) {
         String[] parts = expr.split("[+\\-*/%()\\s]+");
-
+        
         for (String part : parts) {
             if (part.isEmpty() || part.equals("−") || part.equals("×") || part.equals("÷")) {
                 continue;
             }
-
+            
             int dotCount = 0;
             for (char c : part.toCharArray()) {
                 if (c == '.') {
@@ -84,8 +84,7 @@ public class ExpressionValidator {
                 }
             }
         }
-
+        
         return ValidationResult.valid();
     }
 }
-

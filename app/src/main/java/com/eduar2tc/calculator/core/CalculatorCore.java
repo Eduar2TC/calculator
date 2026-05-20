@@ -72,7 +72,7 @@ public class CalculatorCore {
         public final String displayValue;
         public final String errorMessage;
 
-        private CalculationResult(boolean isSuccess, double numericValue,
+        private CalculationResult(boolean isSuccess, double numericValue, 
                                  String displayValue, String errorMessage) {
             this.isSuccess = isSuccess;
             this.numericValue = numericValue;
@@ -89,4 +89,3 @@ public class CalculatorCore {
         }
     }
 }
-

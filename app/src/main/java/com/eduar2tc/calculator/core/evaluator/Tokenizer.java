@@ -89,7 +89,7 @@ public class Tokenizer {
 
     private Token parseDecimal() throws ValidationException {
         pos++;
-
+        
         if (pos < input.length() && Character.isDigit(input.charAt(pos))) {
             StringBuilder sb = new StringBuilder("0.");
             while (pos < input.length() && Character.isDigit(input.charAt(pos))) {

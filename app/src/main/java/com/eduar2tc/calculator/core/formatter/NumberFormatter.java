@@ -4,4 +4,3 @@ public interface NumberFormatter {
     String format(double value);
     String getName();
 }
-

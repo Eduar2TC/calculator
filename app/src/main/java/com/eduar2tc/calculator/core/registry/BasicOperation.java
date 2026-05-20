@@ -14,7 +14,7 @@ public class BasicOperation implements Operation {
     private final boolean leftAssociative;
     private final OperationFunction func;
 
-    public BasicOperation(String symbol, int precedence,
+    public BasicOperation(String symbol, int precedence, 
                          boolean leftAssociative, OperationFunction func) {
         this.symbol = symbol;
         this.precedence = precedence;
@@ -36,4 +36,3 @@ public class BasicOperation implements Operation {
         return func.apply(a, b);
     }
 }
-

@@ -96,10 +96,9 @@ public class CalculatorCoreTest {
         calculatorCore.registerOperation(
             new BasicOperation("^", 3, false, (a, b) -> Math.pow(a, b))
         );
-
+        
         CalculatorCore.CalculationResult result = calculatorCore.calculate("2^3");
         assertTrue(result.isSuccess);
         assertEquals(8.0, result.numericValue, 0.001);
     }
 }
-
