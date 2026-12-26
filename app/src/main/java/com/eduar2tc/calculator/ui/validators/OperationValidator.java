@@ -1,38 +1,31 @@
 package com.eduar2tc.calculator.ui.validators;
 
-import android.text.Editable;
 import com.eduar2tc.calculator.CalculatorCoreManager;
 import com.eduar2tc.calculator.core.CalculatorCore;
 import com.eduar2tc.calculator.utils.PerformOperations;
 
-public class OperationValidator {
+/**
+ * Pure validator that checks whether an expression is ready for live preview evaluation.
+ */
+public final class OperationValidator {
 
-    /**
-     * Valida una expresión matemática
-     * @param editable La expresión a validar
-     * @param lastValidResult El último resultado válido calculado
-     * @return ValidationResult con el estado y resultado
-     */
-    public static ValidationResult validate(Editable editable, String lastValidResult) {
-        if (hasInvalidDoubleOperators(editable)) {
-            return new ValidationResult(false, lastValidResult);
-        }
+    private OperationValidator() {}
 
-        String expression = editable.toString().replace(",", "");
-
-        if (expression.isEmpty()) {
+    public static ValidationResult validate(String rawExpression, String lastValidResult) {
+        if (rawExpression == null || rawExpression.isEmpty()) {
             return new ValidationResult(false, "");
         }
 
-        if (!PerformOperations.containsOperator(expression) && !expression.contains("%")) {
+        String expression = rawExpression.replace(",", "");
+
+        if (!PerformOperations.containsOperator(expression)) {
             return new ValidationResult(false, "");
         }
 
-        if (endsWithOperator(expression) && !expression.endsWith("%")) {
+        if (endsWithBinaryOperator(expression)) {
             return new ValidationResult(false, lastValidResult);
         }
 
-        // USA EL NUEVO EVALUADOR
         CalculatorCore core = CalculatorCoreManager.getInstance().getCalculatorCore();
         CalculatorCore.CalculationResult result = core.calculate(expression);
 
@@ -43,27 +36,10 @@ public class OperationValidator {
         return new ValidationResult(false, lastValidResult);
     }
 
-    private static boolean hasInvalidDoubleOperators(Editable editable) {
-        if (editable.length() < 2) return false;
-
-        String last2Chars = editable.subSequence(editable.length() - 2, editable.length()).toString();
-
-        if (last2Chars.equals("+−")) {
-            return false;
-        }
-
-        if (last2Chars.matches("([+\\−×÷])[+×÷]") || last2Chars.matches("([×÷])\\−")) {
-            editable.delete(editable.length() - 1, editable.length());
-            return true;
-        }
-
-        return false;
-    }
-
-    private static boolean endsWithOperator(String expression) {
+    private static boolean endsWithBinaryOperator(String expression) {
         if (expression.isEmpty()) return false;
-        String lastChar = expression.substring(expression.length() - 1);
-        return lastChar.matches("[+\\−×÷]");
+        char last = expression.charAt(expression.length() - 1);
+        return last == '+' || last == '−' || last == '×' || last == '÷';
     }
 
     public static class ValidationResult {

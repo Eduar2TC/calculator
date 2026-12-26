@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid
-        android:color="?attr/color"/>
-    <corners
-        android:radius="30dp" />
+    <solid android:color="@color/dialog_bg_color" />
+    <corners android:radius="@dimen/dialog_corner_radius" />
     <padding
-        android:left="8dp"
-        android:top="8dp"
-        android:right="8dp"
-        android:bottom="8dp" />
+        android:left="@dimen/dialog_padding"
+        android:top="@dimen/dialog_padding"
+        android:right="@dimen/dialog_padding"
+        android:bottom="@dimen/dialog_padding" />
 </shape>

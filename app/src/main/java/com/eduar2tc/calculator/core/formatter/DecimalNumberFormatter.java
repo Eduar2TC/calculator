@@ -1,11 +1,15 @@
 package com.eduar2tc.calculator.core.formatter;
 
-import java.util.Locale;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class DecimalNumberFormatter implements NumberFormatter {
-    private static final int DEFAULT_DECIMALS = 2;
-    private static final double MAX_NORMAL = 1e10;
-    private static final double MIN_NORMAL = 1e-6;
+    private static final int DEFAULT_DECIMALS = 10;
+    private static final int MAX_DECIMALS_LIMIT = 15;
+    private static final BigDecimal MAX_NORMAL = new BigDecimal("1E12");
+    private static final BigDecimal MIN_NORMAL = new BigDecimal("1E-8");
+    private static final int SCIENTIFIC_SIG_DIGITS = 8;
+
     private final int maxDecimals;
     private final boolean useThousandsSeparator;
 
@@ -14,47 +18,48 @@ public class DecimalNumberFormatter implements NumberFormatter {
     }
 
     public DecimalNumberFormatter(int maxDecimals, boolean useThousandsSeparator) {
-        this.maxDecimals = Math.max(0, Math.min(maxDecimals, 15));
+        this.maxDecimals = Math.max(0, Math.min(maxDecimals, MAX_DECIMALS_LIMIT));
         this.useThousandsSeparator = useThousandsSeparator;
     }
 
     @Override
-    public String format(double value) {
-        if (Double.isNaN(value)) {
-            return "NaN";
-        }
-        if (Double.isInfinite(value)) {
-            return value > 0 ? "Infinity" : "-Infinity";
+    public String format(BigDecimal value) {
+        if (value == null) {
+            return "Error";
         }
 
-        if (value == Math.floor(value) && Math.abs(value) < 1e15) {
-            long longValue = Math.round(value);
-            return useThousandsSeparator ? 
-                String.format(Locale.US, "%,d", longValue) :
-                String.valueOf(longValue);
+        BigDecimal normalized = value.stripTrailingZeros();
+        if (normalized.compareTo(BigDecimal.ZERO) == 0) {
+            return "0";
         }
 
-        if (Math.abs(value) > MAX_NORMAL || (Math.abs(value) < MIN_NORMAL && value != 0)) {
-            return String.format(Locale.US, "%.2E", value);
+        BigDecimal abs = normalized.abs();
+        if (abs.compareTo(MAX_NORMAL) >= 0 || abs.compareTo(MIN_NORMAL) < 0) {
+            return formatScientific(normalized);
         }
 
-        String formatted = String.format(Locale.US, "%." + maxDecimals + "f", value);
-
-        if (formatted.contains(".")) {
-            formatted = formatted.replaceAll("0+$", "").replaceAll("\\.$", "");
+        BigDecimal rounded = normalized.setScale(maxDecimals, RoundingMode.HALF_UP)
+                .stripTrailingZeros();
+        if (rounded.compareTo(BigDecimal.ZERO) == 0) {
+            return "0";
         }
 
-        if (useThousandsSeparator) {
-            formatted = addThousandsSeparator(formatted);
-        }
+        String plain = rounded.toPlainString();
+        return useThousandsSeparator ? addThousandsSeparator(plain) : plain;
+    }
 
-        return formatted;
+    private String formatScientific(BigDecimal value) {
+        BigDecimal rounded = value.round(new java.math.MathContext(SCIENTIFIC_SIG_DIGITS, RoundingMode.HALF_UP))
+                .stripTrailingZeros();
+        int exp = rounded.precision() - rounded.scale() - 1;
+        BigDecimal mantissa = rounded.movePointLeft(exp).stripTrailingZeros();
+        return mantissa.toPlainString() + "E" + (exp >= 0 ? "+" : "") + exp;
     }
 
     private String addThousandsSeparator(String value) {
         String sign = "";
         String work = value;
-        
+
         if (work.startsWith("-")) {
             sign = "-";
             work = work.substring(1);
@@ -63,12 +68,12 @@ public class DecimalNumberFormatter implements NumberFormatter {
             work = work.substring(1);
         }
 
-        String[] parts = work.split("\\.");
-        String intPart = parts[0];
-        String decPart = parts.length > 1 ? "." + parts[1] : "";
+        int dotIndex = work.indexOf('.');
+        String intPart = dotIndex >= 0 ? work.substring(0, dotIndex) : work;
+        String decPart = dotIndex >= 0 ? work.substring(dotIndex) : "";
 
         int len = intPart.length();
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(len + len / 3 + decPart.length() + 1);
         for (int i = 0; i < len; i++) {
             if (i > 0 && (len - i) % 3 == 0) {
                 sb.append(',');
@@ -76,7 +81,7 @@ public class DecimalNumberFormatter implements NumberFormatter {
             sb.append(intPart.charAt(i));
         }
 
-        return sign + sb.toString() + decPart;
+        return sign + sb + decPart;
     }
 
     @Override

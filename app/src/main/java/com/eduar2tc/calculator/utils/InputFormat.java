@@ -2,112 +2,74 @@ package com.eduar2tc.calculator.utils;
 
 import android.text.Editable;
 import android.text.TextUtils;
-import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import java.util.Locale;
+/**
+ * Helper methods for validating and inserting numeric and decimal tokens into the display input.
+ */
+public final class InputFormat {
 
-public class InputFormat {
-
-    private static final String TAG = "InputFormat";
     private static final String DECIMAL_POINT = ".";
     private static final String ZERO = "0";
-    private static final String SCIENTIFIC_NOTATION_FORMAT = "%.2E";
-    private static final String DECIMAL_FORMAT = "%.2f";
-    private static final String EXTENDED_DECIMAL_FORMAT = "%.3f";
-    private static final int MAX_RESULT_LENGTH = 10;
 
-    private static boolean isInt = false;
-    private static boolean foundPoint = false;
+    private InputFormat() {}
 
     public static void clear(EditText editText, TextView result) {
         editText.setText("");
         result.setText("");
-        isInt = false;
-        foundPoint = false;
     }
 
-    public static String formatResult(String result) {
-        Log.d("InputFormat", "formatResult: " + result);
-        try{
-            if (result.contains(DECIMAL_POINT)) {
-                String[] parts = result.split("\\.");
-                if (parts.length > 1 && parts[1].length() > 2) {
-                    if (parts[1].charAt(2) == '5') {
-                        result = String.format(Locale.getDefault(), EXTENDED_DECIMAL_FORMAT, Double.parseDouble(result));
-                    } else {
-                        result = String.format(Locale.getDefault(), DECIMAL_FORMAT, Double.parseDouble(result));
-                    }
-                }
-            }
-
-            if (result.equals(ZERO + DECIMAL_POINT)) {
-                result = ZERO;
-            }
-
-            if (result.contains(DECIMAL_POINT) && result.split("\\.")[1].matches("0{1,}")) {
-                result = result.split("\\.")[0];
-            }
-
-            if (result.length() > MAX_RESULT_LENGTH) {
-                result = String.format(Locale.getDefault(), SCIENTIFIC_NOTATION_FORMAT, Double.parseDouble(result));
-            }
-        }catch(NumberFormatException e){
-            Log.e(TAG, "Error formatting result: " + e.getMessage());
-            result = "Error in format";
-        }
-        return result;
-    }
-
-    public static boolean isNumeric(String str) {
-        try {
-            Double.parseDouble(str);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
+    public static void insertDigitIfNumeric(EditText editText, Button button) {
+        CharSequence label = button.getText();
+        if (TextUtils.isDigitsOnly(label)) {
+            PerformOperations.insertTextAtCursor(editText, label.toString());
         }
     }
 
-    public static void checkIsNumeric(EditText editText, Button button) {
-        if (TextUtils.isDigitsOnly(button.getText())) {
-            int start = editText.getSelectionStart();
-            int end = editText.getSelectionEnd();
-            editText.getText().replace(Math.min(start, end), Math.max(start, end), button.getText());
-            isInt = true;
-        }
+    public static void insertDecimalPoint(EditText editText) {
+        Editable editable = editText.getText();
+        if (editable == null) return;
 
-        String currentText = editText.getText().toString();
-        if (currentText.isEmpty() && button.getText().toString().equals(DECIMAL_POINT)) {
-            editText.setText(ZERO + DECIMAL_POINT);
-            editText.setSelection(editText.getText().length());
-            isInt = false;
-            foundPoint = true;
-        }
-    }
+        int start = Math.max(0, editText.getSelectionStart());
+        int end = Math.max(0, editText.getSelectionEnd());
+        int selStart = Math.min(start, end);
+        int selEnd = Math.max(start, end);
 
-    public static void checkDecimalPoint(EditText editText, Button buttonClicked) {
-        String currentText = editText.getText().toString();
+        String currentText = editable.toString();
+        String before = currentText.substring(0, selStart);
+        String after = currentText.substring(selEnd);
 
-        if (currentText.isEmpty() || currentText.matches(".*[+\\−×÷]$")) {
-            int start = editText.getSelectionStart();
-            int end = editText.getSelectionEnd();
-            editText.getText().replace(Math.min(start, end), Math.max(start, end), ZERO + DECIMAL_POINT);
+        // Locate the current operand around the cursor to avoid duplicate decimal points.
+        int operandStart = findLastOperatorIndex(before) + 1;
+        int operandEndOffset = findFirstOperatorIndex(after);
+        String operandBefore = before.substring(operandStart);
+        String operandAfter = operandEndOffset >= 0 ? after.substring(0, operandEndOffset) : after;
+
+        if (operandBefore.contains(DECIMAL_POINT) || operandAfter.contains(DECIMAL_POINT)) {
             return;
         }
 
-        String[] operands = currentText.split("[+\\−×÷]");
-        String lastOperand = operands[operands.length - 1];
-
-        if (!lastOperand.contains(DECIMAL_POINT)) {
-            int start = editText.getSelectionStart();
-            int end = editText.getSelectionEnd();
-            editText.getText().replace(Math.min(start, end), Math.max(start, end), buttonClicked.getText());
-        }
+        String toInsert = operandBefore.isEmpty() ? ZERO + DECIMAL_POINT : DECIMAL_POINT;
+        editable.replace(selStart, selEnd, toInsert);
     }
 
-    public boolean checkIsUnary(TextView textView, String operator) {
-        return !textView.getText().toString().split(operator)[0].isEmpty();
+    private static int findLastOperatorIndex(String text) {
+        for (int i = text.length() - 1; i >= 0; i--) {
+            if (isOperator(text.charAt(i))) return i;
+        }
+        return -1;
+    }
+
+    private static int findFirstOperatorIndex(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (isOperator(text.charAt(i))) return i;
+        }
+        return -1;
+    }
+
+    private static boolean isOperator(char c) {
+        return c == '+' || c == '−' || c == '×' || c == '÷' || c == '%';
     }
 }

@@ -2,7 +2,7 @@ package com.eduar2tc.calculator.core.evaluator;
 
 public class Token {
     public enum Type {
-        NUMBER, OPERATOR, L_PAREN, R_PAREN, UNARY_MINUS, EOF
+        NUMBER, OPERATOR, L_PAREN, R_PAREN, UNARY_MINUS, UNARY_PLUS, PERCENT, EOF
     }
 
     public final Type type;

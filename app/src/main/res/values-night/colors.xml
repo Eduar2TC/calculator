@@ -36,7 +36,6 @@
     <!-- Cards / sheets -->
     <color name="card_view_background_color">#1E3A8A</color>
     <color name="top_sheet_background_color">#0F1419</color>
-    <color name="top_sheet_handle_color">#6B7280</color>
     <color name="history_divider_color">#374151</color>
 
     <!-- Section headers -->
@@ -50,5 +49,4 @@
     <!-- Settings -->
     <color name="settings_accent_color">#60A5FA</color>
     <color name="settings_toolbar_title_color">#F3F4F6</color>
-    <color name="slider_track_inactive">#374151</color>
 </resources>

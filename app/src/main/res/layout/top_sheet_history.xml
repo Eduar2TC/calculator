@@ -1,43 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/topSheet"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:background="@color/top_sheet_background_color"
-    app:behavior_peekHeight="200dp"
-    app:layout_behavior="com.eduar2tc.calculator.ui.behavior.TopSheetBehavior">
-
-    <View
-        android:id="@+id/topSheetHandle"
-        android:layout_width="40dp"
-        android:layout_height="4dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/top_sheet_handle_background"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+    android:visibility="invisible">
 
     <TextView
         android:id="@+id/emptyHistoryMessage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="No hay historial"
-        android:textSize="22sp"
-        android:textStyle="bold"
         android:gravity="center"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/topSheetHandle"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:padding="16dp" />
+        android:padding="@dimen/history_empty_padding"
+        android:text="@string/history_empty"
+        android:textSize="@dimen/history_empty_text_size"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewHistory"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toTopOf="@id/topSheetHandle"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        android:overScrollMode="never" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- Subtle hairline separating history panel from calculator display (zero extra space) -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_gravity="bottom"
+        android:background="@color/history_divider_color" />
+
+</FrameLayout>

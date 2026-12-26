@@ -1,4 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Display -->
+    <dimen name="display_padding_horizontal">24dp</dimen>
+    <dimen name="display_padding_bottom">12dp</dimen>
+    <dimen name="display_expression_text_size">64sp</dimen>
+    <dimen name="display_result_text_size">40sp</dimen>
+    <dimen name="operator_span_margin">3dp</dimen>
+    <dimen name="operator_span_text_size">48sp</dimen>
 
+    <!-- Keypad -->
+    <dimen name="keypad_button_margin">2dp</dimen>
+    <dimen name="keypad_digit_text_size">24sp</dimen>
+    <dimen name="keypad_operator_top_text_size">26sp</dimen>
+    <dimen name="keypad_operator_right_text_size">28sp</dimen>
+    <dimen name="keypad_minus_text_size">32sp</dimen>
+    <dimen name="keypad_equal_text_size">30sp</dimen>
+    <dimen name="keypad_plus_minus_text_size">22sp</dimen>
+    <dimen name="keypad_dot_text_size">28sp</dimen>
+    <dimen name="keypad_icon_size">26dp</dimen>
+
+    <!-- History top sheet -->
+    <dimen name="history_empty_padding">16dp</dimen>
+    <dimen name="history_empty_text_size">22sp</dimen>
+
+    <!-- Settings / Dialogs -->
+    <dimen name="settings_padding">16dp</dimen>
+    <dimen name="card_corner_radius">12dp</dimen>
+    <dimen name="dialog_corner_radius">28dp</dimen>
+    <dimen name="dialog_padding">8dp</dimen>
 </resources>

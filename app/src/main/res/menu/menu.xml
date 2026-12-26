@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/clear_history_item"
+        android:title="@string/item_clear_history" />
+    <item
         android:id="@+id/theme_item"
-        android:title="@string/item_select_theme"
-        />
+        android:title="@string/item_select_theme" />
     <item
         android:id="@+id/settings"
         android:title="@string/item_settings" />

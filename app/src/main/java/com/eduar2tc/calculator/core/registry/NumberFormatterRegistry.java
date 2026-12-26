@@ -16,7 +16,8 @@ public class NumberFormatterRegistry {
     private void registerDefaults() {
         DecimalNumberFormatter decimal = new DecimalNumberFormatter();
         register("decimal", decimal);
-        register("decimal_no_sep", new DecimalNumberFormatter(2, false));
+        register("decimal_no_sep", new DecimalNumberFormatter(10, false));
+        register("decimal_2", new DecimalNumberFormatter(2, true));
         register("decimal_3", new DecimalNumberFormatter(3, true));
         this.defaultFormatter = decimal;
     }
@@ -40,4 +41,3 @@ public class NumberFormatterRegistry {
         }
     }
 }
-

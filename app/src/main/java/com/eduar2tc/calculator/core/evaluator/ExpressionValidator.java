@@ -1,7 +1,7 @@
 package com.eduar2tc.calculator.core.evaluator;
 
 public class ExpressionValidator {
-    
+
     public static class ValidationResult {
         public final boolean isValid;
         public final String errorMessage;
@@ -34,7 +34,7 @@ public class ExpressionValidator {
             return parenResult;
         }
 
-        if (expression.matches(".*\\(\\).*")) {
+        if (expression.contains("()")) {
             return ValidationResult.invalid("Paréntesis vacío");
         }
 
@@ -48,7 +48,8 @@ public class ExpressionValidator {
 
     private ValidationResult validateBalancedParentheses(String expr) {
         int count = 0;
-        for (char c : expr.toCharArray()) {
+        for (int i = 0; i < expr.length(); i++) {
+            char c = expr.charAt(i);
             if (c == '(') {
                 count++;
             } else if (c == ')') {
@@ -58,33 +59,27 @@ public class ExpressionValidator {
                 }
             }
         }
-        
+
         if (count > 0) {
             return ValidationResult.invalid("Paréntesis sin cerrar");
         }
-        
+
         return ValidationResult.valid();
     }
 
     private ValidationResult validateDecimalPoints(String expr) {
-        String[] parts = expr.split("[+\\-*/%()\\s]+");
-        
-        for (String part : parts) {
-            if (part.isEmpty() || part.equals("−") || part.equals("×") || part.equals("÷")) {
-                continue;
-            }
-            
-            int dotCount = 0;
-            for (char c : part.toCharArray()) {
-                if (c == '.') {
-                    dotCount++;
-                    if (dotCount > 1) {
-                        return ValidationResult.invalid("Múltiples puntos decimales en número");
-                    }
+        int dotCount = 0;
+        for (int i = 0; i < expr.length(); i++) {
+            char c = expr.charAt(i);
+            if (c == '.') {
+                dotCount++;
+                if (dotCount > 1) {
+                    return ValidationResult.invalid("Múltiples puntos decimales en número");
                 }
+            } else if (!Character.isDigit(c)) {
+                dotCount = 0;
             }
         }
-        
         return ValidationResult.valid();
     }
 }

@@ -3,7 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <queries>
-        <package android:name="com.google.android.gm" />
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
     </queries>
 
     <application
@@ -20,14 +23,11 @@
             android:name=".ui.activities.SettingsActivity"
             android:exported="false"
             android:parentActivityName=".ui.activities.MainActivity"
-            android:theme="@style/AppTheme.Settings"
-            />
+            android:theme="@style/AppTheme.Settings" />
         <activity
             android:name=".ui.activities.MainActivity"
             android:exported="true"
-            android:windowSoftInputMode="stateHidden"
-
-            >
+            android:windowSoftInputMode="stateHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

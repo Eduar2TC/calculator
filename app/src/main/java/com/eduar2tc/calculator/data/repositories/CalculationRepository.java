@@ -1,6 +1,7 @@
 package com.eduar2tc.calculator.data.repositories;
 
 import android.content.Context;
+import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
@@ -16,46 +17,51 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 public class CalculationRepository {
-    private final CalculationDao calculationDao;
-    private final Executor io = Executors.newSingleThreadExecutor();
+    private static final String TAG = "CalculationRepository";
+    private static final Executor IO_EXECUTOR = Executors.newSingleThreadExecutor();
 
-    public CalculationRepository(Context context){
+    private final CalculationDao calculationDao;
+
+    public CalculationRepository(Context context) {
         CalculationDatabase db = CalculationDatabase.getDatabaseInstance(context);
         calculationDao = db.calculationDao();
     }
 
-    //return map from database to LiveData
     public LiveData<List<Calculation>> getAll() {
-        MediatorLiveData<List<Calculation>> mapped = new androidx.lifecycle.MediatorLiveData<>();
+        MediatorLiveData<List<Calculation>> mapped = new MediatorLiveData<>();
         mapped.addSource(calculationDao.getAll(), input -> {
             List<Calculation> calculations = new ArrayList<>();
-            if (input == null) {
-                mapped.setValue(calculations);
-                return;
-            }
-            for (CalculationEntity entity : input) {
-                calculations.add(new Calculation(entity.expression, entity.result, entity.timestamp));
+            if (input != null) {
+                for (CalculationEntity entity : input) {
+                    calculations.add(new Calculation(entity.expression, entity.result, entity.timestamp));
+                }
             }
             mapped.setValue(calculations);
         });
         return mapped;
     }
-    public void insert(final Calculation calculation){
-        io.execute(() -> {
+
+    public void insert(final Calculation calculation) {
+        IO_EXECUTOR.execute(() -> {
             try {
-                CalculationEntity entity = new CalculationEntity(calculation.getExpression(), calculation.getResult(), calculation.getTimestamp());
+                CalculationEntity entity = new CalculationEntity(
+                        calculation.getExpression(),
+                        calculation.getResult(),
+                        calculation.getTimestamp()
+                );
                 calculationDao.insert(entity);
             } catch (Exception e) {
-                // exception intentionally swallowed; caller can observe via repository LiveData or improve error handling if needed
+                Log.e(TAG, "Failed to insert calculation", e);
             }
         });
-        }
+    }
+
     public void deleteAll() {
-        io.execute(() -> {
+        IO_EXECUTOR.execute(() -> {
             try {
                 calculationDao.deleteAll();
             } catch (Exception e) {
-                // exception intentionally swallowed
+                Log.e(TAG, "Failed to clear calculations", e);
             }
         });
     }
