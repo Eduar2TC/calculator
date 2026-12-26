@@ -24,11 +24,11 @@ public class OperationValidator {
             return new ValidationResult(false, "");
         }
 
-        if (!PerformOperations.containsOperator(expression)) {
+        if (!PerformOperations.containsOperator(expression) && !expression.contains("%")) {
             return new ValidationResult(false, "");
         }
 
-        if (endsWithOperator(expression)) {
+        if (endsWithOperator(expression) && !expression.endsWith("%")) {
             return new ValidationResult(false, lastValidResult);
         }
 

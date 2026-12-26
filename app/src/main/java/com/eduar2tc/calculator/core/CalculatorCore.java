@@ -10,6 +10,8 @@ import com.eduar2tc.calculator.core.formatter.NumberFormatter;
 import com.eduar2tc.calculator.core.registry.NumberFormatterRegistry;
 import com.eduar2tc.calculator.core.registry.OperationRegistry;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class CalculatorCore {
     private final ExpressionValidator validator;
@@ -24,6 +26,9 @@ public class CalculatorCore {
 
     public CalculationResult calculate(String expression) {
         String normalized = normalizeExpression(expression);
+
+        // Pre-process percentage operations
+        normalized = preprocessPercentage(normalized);
 
         ExpressionValidator.ValidationResult validationResult = validator.validate(normalized);
         if (!validationResult.isValid) {
@@ -56,6 +61,62 @@ public class CalculatorCore {
                 .replace("÷", "/")
                 .replace("×", "*")
                 .replace("−", "-");
+    }
+
+    private String preprocessPercentage(String expression) {
+        if (!expression.contains("%")) {
+            return expression;
+        }
+
+        String result = expression;
+        boolean changed = true;
+        int iterations = 0;
+
+        while (changed && iterations < 10) {
+            changed = false;
+            iterations++;
+
+            // Pattern: (operand)(operator)(number)%
+            // This handles: A+B%, A-B%, A*B%, A/B%
+            Pattern patternWithOperator = Pattern.compile("([\\d.]+)\\s*([+\\-*/])\\s*([\\d.]+)\\s*%");
+            Matcher matcher = patternWithOperator.matcher(result);
+
+            if (matcher.find()) {
+                String operand = matcher.group(1);
+                String operator = matcher.group(2);
+                String number = matcher.group(3);
+
+                String replacement;
+                if (operator.equals("+") || operator.equals("-")) {
+                    // A+B% -> A+(A*B/100)
+                    replacement = operand + operator + "(" + operand + "*" + number + "/100)";
+                } else {
+                    // A*B% -> A*(B/100) or A/B% -> A/(B/100)
+                    replacement = operand + operator + "(" + number + "/100)";
+                }
+
+                int startIndex = matcher.start();
+                int endIndex = matcher.end();
+                result = result.substring(0, startIndex) + replacement + result.substring(endIndex);
+                changed = true;
+            }
+        }
+
+        // Finally, handle standalone percentage (just a number%)
+        // Pattern: number% not preceded or followed by operators/numbers
+        Pattern patternStandalone = Pattern.compile("([\\d.]+)\\s*%");
+        Matcher matcher = patternStandalone.matcher(result);
+        StringBuffer sb = new StringBuffer();
+
+        while (matcher.find()) {
+            String number = matcher.group(1);
+            String replacement = "(" + number + "/100)";
+            matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(sb);
+        result = sb.toString();
+
+        return result;
     }
 
     public void registerOperation(Operation operation) {

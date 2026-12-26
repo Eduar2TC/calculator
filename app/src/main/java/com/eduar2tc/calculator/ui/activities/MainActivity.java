@@ -72,7 +72,7 @@ public class MainActivity extends AppCompatActivity implements TopSheetBehavior.
     // Operator IDs
     private static final int OPERATOR_BACK = id.operator0;
     private static final int OPERATOR_CLEAR = id.operator1;
-    private static final int OPERATOR_PERCENTAGE = id.operator2; //TODO: implement
+    private static final int OPERATOR_PERCENTAGE = id.operator2;
     private static final int OPERATOR_DIVISION = id.operator3;
     private static final int OPERATOR_MULTIPLICATION = id.operator4;
     private static final int OPERATOR_SUBTRACTION = id.operator5;
@@ -220,6 +220,8 @@ public class MainActivity extends AppCompatActivity implements TopSheetBehavior.
             textSizeController.adjustTextSizeWhenPressBack(editText.getText());
         } else if (id == OPERATOR_CLEAR) {
             PerformOperations.performClearOperation(editText, textViewResult, horizontalScrollView);
+        } else if (id == OPERATOR_PERCENTAGE) {
+            PerformOperations.insertTextAtCursor(editText, "%");
         } else if (id == OPERATOR_DECIMAL_POINT) {
             InputFormat.checkDecimalPoint(editText, buttonClicked);
         } else if (id == OPERATOR_DIVISION || id == OPERATOR_MULTIPLICATION ||

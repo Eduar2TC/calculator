@@ -6,65 +6,61 @@ import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.TextView;
 
-import com.itis.libs.parserng.android.expressParser.MathExpression;
+import com.eduar2tc.calculator.CalculatorCoreManager;
+import com.eduar2tc.calculator.core.CalculatorCore;
 
+/**
+ * Utility class for calculator UI operations.
+ *
+ * RESPONSIBILITIES:
+ * - UI operations: insert, delete, clear, toggle sign
+ * - Calculation delegation: forwards to CalculatorCore for evaluation
+ * - Format conversion: between display symbols and code syntax
+ *
+ * NOTE: CalculatorCore handles all mathematical logic (RPN evaluation, percentage support, etc.)
+ * This class is the thin adapter layer between UI and CalculatorCore.
+ */
 public class PerformOperations {
 
-    // U+2212, U+00D7, U+00F7 (mathematical symbols for UI)
+    // Mathematical display symbols (for UI)
     private static final String MATH_MINUS = "−";
-    private static final String MATH_MULTIPLY = "×";
-    private static final String MATH_DIVIDE = "÷";
 
+    // Code syntax (internal)
     private static final String CODE_MINUS = "-";
-    private static final String CODE_MULTIPLY = "*";
-    private static final String CODE_DIVIDE = "/";
 
+    /**
+     * Performs calculation using CalculatorCore.
+     * Handles percentage operations and mathematical expressions.
+     * @param expression Mathematical expression (may include %, +, -, *, /)
+     * @return Formatted result or "Error"
+     */
     public static String performOperation(String expression) {
         if (expression == null || expression.isEmpty()) return "";
 
         try {
-            String sanitized = toCodeSyntax(expression);
+            CalculatorCore core = CalculatorCoreManager.getInstance().getCalculatorCore();
+            CalculatorCore.CalculationResult result = core.calculate(expression);
 
-            MathExpression mathExpression = new MathExpression(sanitized);
-            String result = mathExpression.solve();
-
-            if (isInvalidResult(result)) {
+            if (!result.isSuccess) {
                 return "Error";
             }
 
-            String formatted = InputFormat.formatResult(result);
-            return toMathSyntax(formatted);
-
+            return toMathSyntax(result.displayValue);
         } catch (Exception e) {
             return "Error";
         }
     }
 
-    private static String toCodeSyntax(String expression) {
-        return expression
-                .replace(",", "")
-                .replace(MATH_MULTIPLY, CODE_MULTIPLY)
-                .replace(MATH_DIVIDE, CODE_DIVIDE)
-                .replace(MATH_MINUS, CODE_MINUS);
-    }
-
+    /**
+     * Converts code syntax back to display format (e.g., "-" to "−").
+     */
     public static String toMathSyntax(String result) {
         return result.replace(CODE_MINUS, MATH_MINUS);
     }
 
-    private static boolean isInvalidResult(String result) {
-        if (result == null) return true;
-        String lower = result.toLowerCase();
-        return lower.contains("nan") || lower.contains("infinity");
-    }
-
-    public static void performBackOperation(EditText editText, TextView textView) {
-        int length = editText.getText().length();
-        if (length > 0) {
-            editText.getText().delete(length - 1, length);
-        }
-    }
-
+    /**
+     * Clears both input and result fields, scrolls to beginning.
+     */
     public static void performClearOperation(EditText editText, TextView result, HorizontalScrollView horizontalScrollView) {
         InputFormat.clear(editText, result);
         editText.setTextSize(70f);
@@ -76,6 +72,10 @@ public class PerformOperations {
         });
     }
 
+    /**
+     * Handles the "=" button press.
+     * Calculates the expression and updates textViewResult with the result.
+     */
     public static void performEqualOperation(EditText editText, TextView textViewResult) {
         String expression = editText.getText().toString();
         if (!containsOperator(expression)) {
@@ -87,11 +87,16 @@ public class PerformOperations {
         editText.setTextSize(70f);
     }
 
+    /**
+     * Checks if the expression contains any mathematical operator.
+     */
     public static boolean containsOperator(String expression) {
         return expression.matches(".*[+\\−\u00d7\u00f7%*].*");
     }
 
-    // THIS METHOD WAS PROBLEMATIC - FIXED
+    /**
+     * Inserts text at the cursor position, replacing any selected text.
+     */
     public static void insertTextAtCursor(EditText editText, String textToInsert) {
         Editable editable = editText.getText();
         if (editable == null) return;
@@ -99,39 +104,26 @@ public class PerformOperations {
         int start = Math.max(editText.getSelectionStart(), 0);
         int end = Math.max(editText.getSelectionEnd(), 0);
 
-        // Insert the text
         editable.replace(Math.min(start, end), Math.max(start, end), textToInsert);
-
-        // DO NOT set the selection here - let the TextWatcher handle it
-        // The TextWatcher will correctly compute the cursor position after formatting
     }
 
+    /**
+     * Deletes character(s) at cursor position.
+     */
     public static void deleteCharAtCursor(EditText editText) {
         int start = editText.getSelectionStart();
         int end = editText.getSelectionEnd();
         Editable editable = editText.getText();
         if (start > 0 && start == end) {
             editable.delete(start - 1, start);
-            // DO NOT set selection - the TextWatcher will handle it
         } else if (start != end) {
             editable.delete(start, end);
-            // DO NOT set selection - the TextWatcher will handle it
         }
     }
 
-    public static void appendOperation(EditText editText, String operation) {
-        String currentText = editText.getText().toString();
-        if (!currentText.isEmpty() && isOperator(currentText.substring(currentText.length() - 1)) && isOperator(operation)) {
-            editText.getText().replace(currentText.length() - 1, currentText.length(), operation);
-        } else {
-            editText.append(operation);
-        }
-    }
-
-    private static boolean isOperator(String s) {
-        return s.matches("[+\\−\u00d7\u00f7%]");
-    }
-
+    /**
+     * Toggles the sign of the expression (adds/removes leading "−").
+     */
     public static void toggleSign(EditText editText) {
         String currentText = editText.getText().toString();
         if (currentText.isEmpty()) return;
