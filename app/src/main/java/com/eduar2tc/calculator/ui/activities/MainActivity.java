@@ -80,7 +80,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int OPERATOR_ADDITION = R.id.operator6;
     private static final int OPERATOR_EQUAL = R.id.operator7;
     private static final int OPERATOR_DECIMAL_POINT = R.id.operator8;
-    private static final int OPERATOR_MORE_MINUS = R.id.operator9;
+    private static final int OPERATOR_PAREN = R.id.operatorParen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -230,7 +230,7 @@ public class MainActivity extends AppCompatActivity {
         int[] operatorIds = {
                 R.id.operator0, R.id.operator1, R.id.operator2, R.id.operator3,
                 R.id.operator4, R.id.operator5, R.id.operator6, R.id.operator7,
-                R.id.operator8, R.id.operator9
+                R.id.operator8, R.id.operatorParen
         };
 
         for (int id : btnIds) findViewById(id).setOnClickListener(this::onKeypadClick);
@@ -243,8 +243,7 @@ public class MainActivity extends AppCompatActivity {
             animationController.completeImmediately();
         }
 
-        Button buttonClicked = (Button) view;
-        int id = buttonClicked.getId();
+        int id = view.getId();
 
         if (id == OPERATOR_BACK) {
             PerformOperations.deleteCharAtCursor(editText);
@@ -254,19 +253,19 @@ public class MainActivity extends AppCompatActivity {
             textSizeController.resetToDefault();
             suppressWatcher = false;
             calculatorViewModel.onClearPressed();
+        } else if (id == OPERATOR_PAREN) {
+            PerformOperations.insertSmartParenthesis(editText);
         } else if (id == OPERATOR_PERCENTAGE) {
             PerformOperations.insertTextAtCursor(editText, getString(R.string.percent));
         } else if (id == OPERATOR_DECIMAL_POINT) {
             InputFormat.insertDecimalPoint(editText);
         } else if (id == OPERATOR_DIVISION || id == OPERATOR_MULTIPLICATION
                 || id == OPERATOR_ADDITION || id == OPERATOR_SUBTRACTION) {
-            PerformOperations.insertTextAtCursor(editText, buttonClicked.getText().toString());
-        } else if (id == OPERATOR_MORE_MINUS) {
-            PerformOperations.toggleSign(editText);
+            PerformOperations.insertTextAtCursor(editText, ((Button) view).getText().toString());
         } else if (id == OPERATOR_EQUAL) {
             handleEqualOperation();
-        } else {
-            InputFormat.insertDigitIfNumeric(editText, buttonClicked);
+        } else if (view instanceof Button) {
+            InputFormat.insertDigitIfNumeric(editText, (Button) view);
         }
     }
 
@@ -312,7 +311,7 @@ public class MainActivity extends AppCompatActivity {
 
         for (int i = 0; i < editable.length(); i++) {
             char c = editable.charAt(i);
-            if (c == '+' || c == '−' || c == '×' || c == '÷' || c == '%' || c == '.') {
+            if (c == '+' || c == '−' || c == '×' || c == '÷' || c == '%' || c == '.' || c == '(' || c == ')') {
                 editable.setSpan(
                         new OperatorSpan(marginPx, operatorSizePx),
                         i,

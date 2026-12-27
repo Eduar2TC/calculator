@@ -173,4 +173,20 @@ public class CalculatorCoreTest {
         assertEquals("5.5", calculatorCore.calculate("005+0.5").displayValue);
         assertEquals("0.5", calculatorCore.calculate(".5").displayValue);
     }
+
+    @Test
+    public void testParenthesesAndImplicitMultiplication() {
+        assertEquals("14", calculatorCore.calculate("2(3+4)").displayValue);
+        assertEquals("45", calculatorCore.calculate("(2+3)(4+5)").displayValue);
+        assertEquals("20", calculatorCore.calculate("(2+3)4").displayValue);
+        assertEquals("15", calculatorCore.calculate("((2+3)×4)−5").displayValue);
+        assertEquals("9,000", calculatorCore.calculate("(1,000+2,000)×3").displayValue);
+        assertEquals("10", calculatorCore.calculate("50%(20)").displayValue);
+        assertEquals("220", calculatorCore.calculate("2(100+10%)").displayValue);
+        assertEquals("5", calculatorCore.calculate("((5))").displayValue);
+        assertEquals("-10", calculatorCore.calculate("2(−5)").displayValue);
+        assertFalse(calculatorCore.calculate("()").isSuccess);
+        assertFalse(calculatorCore.calculate("2+(3*4").isSuccess);
+        assertFalse(calculatorCore.calculate("2+3)*4").isSuccess);
+    }
 }

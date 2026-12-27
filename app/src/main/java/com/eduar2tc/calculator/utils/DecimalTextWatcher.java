@@ -6,11 +6,14 @@ import android.widget.EditText;
 
 /**
  * Formats numeric tokens in the calculator input with thousands separators (',') using exact
- * string manipulation (avoiding {@code double} precision loss) and normalizes operator sequences.
+ * string manipulation (avoiding {@code double} precision loss) and normalizes operator sequences
+ * while preserving parentheses for grouping and implicit multiplication.
  */
 public class DecimalTextWatcher implements TextWatcher {
-    private static final String OPERATORS = "+−×÷%";
+    private static final String BINARY_OPERATORS = "+−×÷%";
     private static final char MATH_MINUS = '−';
+    private static final char OPEN_PAREN = '(';
+    private static final char CLOSE_PAREN = ')';
 
     private final EditText editText;
     private boolean isFormatting = false;
@@ -51,17 +54,25 @@ public class DecimalTextWatcher implements TextWatcher {
     }
 
     private String sanitizeAndFormatExpression(String clean) {
-        String[] tokens = clean.split("(?<=[+\\−×÷%])|(?=[+\\−×÷%])");
+        String[] tokens = clean.split("(?<=[+\\−×÷%()])|(?=[+\\−×÷%()])");
         StringBuilder result = new StringBuilder(clean.length() + 8);
 
         for (String token : tokens) {
             if (token.isEmpty()) continue;
 
-            if (token.length() == 1 && OPERATORS.indexOf(token.charAt(0)) >= 0) {
-                appendOperator(result, token.charAt(0));
-            } else {
-                result.append(formatNumberToken(token));
+            if (token.length() == 1) {
+                char c = token.charAt(0);
+                if (c == OPEN_PAREN || c == CLOSE_PAREN) {
+                    result.append(c);
+                    continue;
+                }
+                if (BINARY_OPERATORS.indexOf(c) >= 0) {
+                    appendOperator(result, c);
+                    continue;
+                }
             }
+
+            result.append(formatNumberToken(token));
         }
 
         return result.toString();
@@ -77,9 +88,17 @@ public class DecimalTextWatcher implements TextWatcher {
         }
 
         char prev = result.charAt(len - 1);
-        boolean prevIsOp = OPERATORS.indexOf(prev) >= 0;
+        if (prev == OPEN_PAREN) {
+            // Only unary minus is allowed immediately after '('.
+            if (op == MATH_MINUS) {
+                result.append(op);
+            }
+            return;
+        }
 
+        boolean prevIsOp = BINARY_OPERATORS.indexOf(prev) >= 0;
         if (!prevIsOp) {
+            // Digits, ')' and anything else can be followed by any operator.
             result.append(op);
             return;
         }
@@ -116,7 +135,6 @@ public class DecimalTextWatcher implements TextWatcher {
         String intPart = dotIndex >= 0 ? token.substring(0, dotIndex) : token;
         String decPart = dotIndex >= 0 ? token.substring(dotIndex) : "";
 
-        // Keep only digits in integer part and collapse redundant leading zeros (e.g. "007" -> "7", "00" -> "0").
         intPart = stripRedundantLeadingZeros(intPart);
         String groupedInt = addThousandsSeparator(intPart);
 

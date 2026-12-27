@@ -59,11 +59,11 @@ public final class PerformOperations {
     }
 
     /**
-     * Checks if the expression contains any mathematical operator (including {@code %}).
+     * Checks if the expression contains any mathematical operator (including {@code %}, {@code (}, {@code )}).
      */
     public static boolean containsOperator(String expression) {
         if (expression == null) return false;
-        return expression.matches(".*[+\\−×÷%*].*");
+        return expression.matches(".*[+\\−×÷%*()].*");
     }
 
     /**
@@ -93,6 +93,46 @@ public final class PerformOperations {
         } else if (start != end) {
             editable.delete(Math.min(start, end), Math.max(start, end));
         }
+    }
+
+    /**
+     * Inserts either {@code "("} or {@code ")"} at the cursor based on balanced parentheses
+     * and the character immediately before the cursor.
+     */
+    public static void insertSmartParenthesis(EditText editText) {
+        Editable editable = editText.getText();
+        if (editable == null) return;
+
+        int start = Math.max(0, editText.getSelectionStart());
+        int end = Math.max(0, editText.getSelectionEnd());
+        int selStart = Math.min(start, end);
+        int selEnd = Math.max(start, end);
+
+        String beforeCursor = editable.subSequence(0, selStart).toString();
+        String paren = chooseSmartParenthesis(beforeCursor);
+        editable.replace(selStart, selEnd, paren);
+    }
+
+    /**
+     * Chooses {@code ")"} when there is an unmatched {@code "("} and the previous character
+     * terminates a value (digit, {@code ')'} or {@code '%'}); otherwise chooses {@code "("}.
+     */
+    public static String chooseSmartParenthesis(String beforeCursor) {
+        if (beforeCursor == null || beforeCursor.isEmpty()) {
+            return "(";
+        }
+
+        int openCount = 0;
+        for (int i = 0; i < beforeCursor.length(); i++) {
+            char c = beforeCursor.charAt(i);
+            if (c == '(') openCount++;
+            else if (c == ')' && openCount > 0) openCount--;
+        }
+
+        char lastChar = beforeCursor.charAt(beforeCursor.length() - 1);
+        boolean endsValue = Character.isDigit(lastChar) || lastChar == ')' || lastChar == '%';
+
+        return (openCount > 0 && endsValue) ? ")" : "(";
     }
 
     /**

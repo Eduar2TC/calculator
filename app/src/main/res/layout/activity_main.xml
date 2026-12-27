@@ -37,7 +37,7 @@
             android:layout_height="match_parent"
             android:background="@color/buttons_background_color">
 
-            <!-- Responsive display area (30% of screen height) -->
+            <!-- Responsive display area (30% of available height) -->
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:id="@+id/textViewContainer"
                 android:layout_width="0dp"
@@ -46,7 +46,7 @@
                 android:orientation="vertical"
                 android:paddingBottom="@dimen/display_padding_bottom"
                 android:weightSum="1"
-                app:layout_constraintBottom_toTopOf="@+id/operator0"
+                app:layout_constraintBottom_toTopOf="@+id/operator1"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHeight_percent="0.30"
                 app:layout_constraintStart_toStartOf="parent"
@@ -104,23 +104,7 @@
                     android:textSize="@dimen/display_result_text_size" />
             </androidx.appcompat.widget.LinearLayoutCompat>
 
-            <!-- Row 1: backspace | C | % | ÷ -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/operator0"
-                style="@style/Widget.Calculator.Button.OperatorTop"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:contentDescription="@string/cd_backspace"
-                app:icon="@drawable/ic_backspace"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:iconSize="@dimen/keypad_icon_size"
-                app:iconTint="@color/text_button_color"
-                app:layout_constraintBottom_toTopOf="@+id/btn7"
-                app:layout_constraintEnd_toStartOf="@+id/operator1"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textViewContainer" />
-
+            <!-- Row 1: C | ( ) | % | ÷ -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/operator1"
                 style="@style/Widget.Calculator.Button.OperatorTop"
@@ -129,9 +113,22 @@
                 android:contentDescription="@string/cd_clear"
                 android:text="@string/clear"
                 android:textStyle="bold"
+                app:layout_constraintBottom_toTopOf="@+id/btn7"
+                app:layout_constraintEnd_toStartOf="@+id/operatorParen"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/textViewContainer" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/operatorParen"
+                style="@style/Widget.Calculator.Button.OperatorTop"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:contentDescription="@string/cd_parentheses"
+                android:text="@string/parentheses"
+                android:textSize="@dimen/keypad_paren_text_size"
                 app:layout_constraintBottom_toTopOf="@+id/btn8"
                 app:layout_constraintEnd_toStartOf="@+id/operator2"
-                app:layout_constraintStart_toEndOf="@+id/operator0"
+                app:layout_constraintStart_toEndOf="@+id/operator1"
                 app:layout_constraintTop_toBottomOf="@+id/textViewContainer" />
 
             <com.google.android.material.button.MaterialButton
@@ -143,7 +140,7 @@
                 android:text="@string/percent"
                 app:layout_constraintBottom_toTopOf="@+id/btn9"
                 app:layout_constraintEnd_toStartOf="@+id/operator3"
-                app:layout_constraintStart_toEndOf="@+id/operator1"
+                app:layout_constraintStart_toEndOf="@+id/operatorParen"
                 app:layout_constraintTop_toBottomOf="@+id/textViewContainer" />
 
             <com.google.android.material.button.MaterialButton
@@ -168,7 +165,7 @@
                 app:layout_constraintBottom_toTopOf="@+id/btn4"
                 app:layout_constraintEnd_toStartOf="@+id/btn8"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/operator0" />
+                app:layout_constraintTop_toBottomOf="@+id/operator1" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn8"
@@ -179,7 +176,7 @@
                 app:layout_constraintBottom_toTopOf="@+id/btn5"
                 app:layout_constraintEnd_toStartOf="@+id/btn9"
                 app:layout_constraintStart_toEndOf="@+id/btn7"
-                app:layout_constraintTop_toBottomOf="@+id/operator1" />
+                app:layout_constraintTop_toBottomOf="@+id/operatorParen" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn9"
@@ -258,7 +255,7 @@
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:text="@string/one"
-                app:layout_constraintBottom_toTopOf="@+id/operator9"
+                app:layout_constraintBottom_toTopOf="@+id/btn0"
                 app:layout_constraintEnd_toStartOf="@+id/btn2"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/btn4" />
@@ -269,7 +266,7 @@
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:text="@string/two"
-                app:layout_constraintBottom_toTopOf="@+id/btn0"
+                app:layout_constraintBottom_toTopOf="@+id/operator8"
                 app:layout_constraintEnd_toStartOf="@+id/btn3"
                 app:layout_constraintStart_toEndOf="@+id/btn1"
                 app:layout_constraintTop_toBottomOf="@+id/btn5" />
@@ -280,7 +277,7 @@
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:text="@string/three"
-                app:layout_constraintBottom_toTopOf="@+id/operator8"
+                app:layout_constraintBottom_toTopOf="@+id/operator0"
                 app:layout_constraintEnd_toStartOf="@+id/operator6"
                 app:layout_constraintStart_toEndOf="@+id/btn2"
                 app:layout_constraintTop_toBottomOf="@+id/btn6" />
@@ -297,20 +294,7 @@
                 app:layout_constraintStart_toEndOf="@+id/btn3"
                 app:layout_constraintTop_toBottomOf="@+id/operator5" />
 
-            <!-- Row 5: +/− | 0 | . | = -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/operator9"
-                style="@style/Widget.Calculator.Button.Digit"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:contentDescription="@string/cd_toggle_sign"
-                android:text="@string/operator_plus_minus"
-                android:textSize="@dimen/keypad_plus_minus_text_size"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/btn0"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btn1" />
-
+            <!-- Row 5: 0 | . | ⌫ | = -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn0"
                 style="@style/Widget.Calculator.Button.Digit"
@@ -319,8 +303,8 @@
                 android:text="@string/zero"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/operator8"
-                app:layout_constraintStart_toEndOf="@+id/operator9"
-                app:layout_constraintTop_toBottomOf="@+id/btn2" />
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/btn1" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/operator8"
@@ -331,8 +315,24 @@
                 android:text="@string/dot"
                 android:textSize="@dimen/keypad_dot_text_size"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/operator7"
+                app:layout_constraintEnd_toStartOf="@+id/operator0"
                 app:layout_constraintStart_toEndOf="@+id/btn0"
+                app:layout_constraintTop_toBottomOf="@+id/btn2" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/operator0"
+                style="@style/Widget.Calculator.Button.Digit"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:contentDescription="@string/cd_backspace"
+                app:icon="@drawable/ic_backspace"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="@dimen/keypad_icon_size"
+                app:iconTint="@color/text_button_color"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/operator7"
+                app:layout_constraintStart_toEndOf="@+id/operator8"
                 app:layout_constraintTop_toBottomOf="@+id/btn3" />
 
             <com.google.android.material.button.MaterialButton
@@ -345,7 +345,7 @@
                 android:textSize="@dimen/keypad_equal_text_size"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/operator8"
+                app:layout_constraintStart_toEndOf="@+id/operator0"
                 app:layout_constraintTop_toBottomOf="@+id/operator6" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>

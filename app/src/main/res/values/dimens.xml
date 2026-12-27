@@ -15,8 +15,8 @@
     <dimen name="keypad_operator_right_text_size">28sp</dimen>
     <dimen name="keypad_minus_text_size">32sp</dimen>
     <dimen name="keypad_equal_text_size">30sp</dimen>
-    <dimen name="keypad_plus_minus_text_size">22sp</dimen>
     <dimen name="keypad_dot_text_size">28sp</dimen>
+    <dimen name="keypad_paren_text_size">22sp</dimen>
     <dimen name="keypad_icon_size">26dp</dimen>
 
     <!-- History top sheet -->

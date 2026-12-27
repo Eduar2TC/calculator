@@ -70,6 +70,6 @@ public final class InputFormat {
     }
 
     private static boolean isOperator(char c) {
-        return c == '+' || c == '−' || c == '×' || c == '÷' || c == '%';
+        return c == '+' || c == '−' || c == '×' || c == '÷' || c == '%' || c == '(' || c == ')';
     }
 }

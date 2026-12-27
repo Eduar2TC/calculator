@@ -34,7 +34,6 @@
     <string name="icon_animation">Icon animation</string>
 
     <!-- Keypad symbols -->
-    <string name="operator_plus_minus">+/−</string>
     <string name="zero">0</string>
     <string name="dot">.</string>
     <string name="equal">=</string>
@@ -53,6 +52,7 @@
     <string name="clear">C</string>
     <string name="percent">%</string>
     <string name="divide">÷</string>
+    <string name="parentheses">( )</string>
     <string name="hint_expression"></string>
     <string name="hint_result"></string>
 
@@ -79,9 +79,9 @@
     <string name="cd_multiply">Multiply</string>
     <string name="cd_subtract">Subtract</string>
     <string name="cd_add">Add</string>
-    <string name="cd_toggle_sign">Toggle sign</string>
     <string name="cd_decimal">Decimal point</string>
     <string name="cd_equals">Equals</string>
+    <string name="cd_parentheses">Parentheses</string>
 
     <!-- Settings activity strings -->
     <string name="settings_header_general">General</string>

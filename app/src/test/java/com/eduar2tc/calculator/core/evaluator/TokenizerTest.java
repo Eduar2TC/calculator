@@ -91,4 +91,21 @@ public class TokenizerTest {
 
         assertEquals("0.5", tokens.get(0).value);
     }
+
+    @Test
+    public void testImplicitMultiplicationTokens() throws ValidationException {
+        Tokenizer t1 = new Tokenizer("2(3+4)");
+        List<Token> tokens1 = t1.tokenize();
+        assertEquals(Token.Type.NUMBER, tokens1.get(0).type);
+        assertEquals(Token.Type.OPERATOR, tokens1.get(1).type);
+        assertEquals("*", tokens1.get(1).value);
+        assertEquals(Token.Type.L_PAREN, tokens1.get(2).type);
+
+        Tokenizer t2 = new Tokenizer("(2)(3)");
+        List<Token> tokens2 = t2.tokenize();
+        assertEquals(Token.Type.R_PAREN, tokens2.get(2).type);
+        assertEquals(Token.Type.OPERATOR, tokens2.get(3).type);
+        assertEquals("*", tokens2.get(3).value);
+        assertEquals(Token.Type.L_PAREN, tokens2.get(4).type);
+    }
 }

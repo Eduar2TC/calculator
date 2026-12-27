@@ -52,9 +52,13 @@ public class AnimationController {
         editText.setAlpha(1f);
         editText.setTranslationY(0f);
 
+        int[] editLoc = new int[2];
+        int[] resultLoc = new int[2];
+        editText.getLocationInWindow(editLoc);
+        textViewResult.getLocationInWindow(resultLoc);
         float resultTextSize = Math.max(1f, textViewResult.getTextSize());
         float targetScale = Math.min(MAX_SCALE, Math.max(1f, editText.getTextSize() / resultTextSize));
-        float distance = editText.getY() - textViewResult.getY();
+        float distance = editLoc[1] - resultLoc[1];
 
         editText.animate()
                 .alpha(0f)

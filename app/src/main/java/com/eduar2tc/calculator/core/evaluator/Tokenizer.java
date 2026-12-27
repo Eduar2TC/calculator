@@ -55,7 +55,41 @@ public class Tokenizer {
         }
 
         tokens.add(new Token(Token.Type.EOF, ""));
-        return tokens;
+        return insertImplicitMultiplication(tokens);
+    }
+
+    /**
+     * Inserts implicit '*' tokens for standard algebraic shorthand:
+     * {@code 2(3)}, {@code (2)(3)}, {@code (2)3}, {@code 50%(2)}, and {@code 50%2}.
+     */
+    private List<Token> insertImplicitMultiplication(List<Token> rawTokens) {
+        if (rawTokens.size() <= 2) {
+            return rawTokens;
+        }
+
+        List<Token> result = new ArrayList<>(rawTokens.size());
+        Token prev = null;
+        for (Token curr : rawTokens) {
+            if (prev != null && needsImplicitMultiply(prev.type, curr.type)) {
+                result.add(new Token(Token.Type.OPERATOR, "*"));
+            }
+            result.add(curr);
+            prev = curr;
+        }
+        return result;
+    }
+
+    private boolean needsImplicitMultiply(Token.Type prev, Token.Type curr) {
+        boolean prevEndsValue = prev == Token.Type.NUMBER
+                || prev == Token.Type.R_PAREN
+                || prev == Token.Type.PERCENT;
+        boolean currStartsValue = curr == Token.Type.L_PAREN
+                || curr == Token.Type.NUMBER;
+        if (!prevEndsValue || !currStartsValue) {
+            return false;
+        }
+        // Adjacent NUMBER + NUMBER cannot occur from tokenizer; keep guard explicit.
+        return !(prev == Token.Type.NUMBER && curr == Token.Type.NUMBER);
     }
 
     private Token parseNumber() throws ValidationException {
