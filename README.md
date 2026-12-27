@@ -1,52 +1,69 @@
 # Calculator App
 
-This is an advanced calculator application for Android, developed in Java using Android Studio. It includes calculation history, animations, theme customization, and gesture sensitivity configuration for drag gestures (Top Sheet).
+An Android calculator application written in Java with Material Design 3, exact `BigDecimal` arithmetic, persistent calculation history, a smooth draggable Top Sheet history panel, and light/dark/system themes.
+
+## Screenshots
+
+| Dark Mode | Light Mode | History Top Sheet | Settings |
+| :---: | :---: | :---: | :---: |
+| ![Dark Mode](docs/screenshots/main_dark.png) | ![Light Mode](docs/screenshots/main_light.png) | ![History Top Sheet](docs/screenshots/history_dark.png) | ![Settings](docs/screenshots/settings_dark.png) |
 
 ## Main Features
-- Basic mathematical operations (+, -, ×, ÷, %, decimals)
-- Calculation history with persistence using Room
-- Smooth result animations
-- Theme customization (light/dark mode and custom colors)
-- Gesture sensitivity configuration (slop, smoothing, threshold)
-- Modern interface with Material Design
+
+- **Exact `BigDecimal` engine** (`MathContext.DECIMAL128`) with Shunting-Yard parsing and RPN evaluation — no floating-point drift (`0.1 + 0.2 = 0.3`).
+- **Smart parentheses `( )`** with implicit multiplication (`2(12+8)×3 = 120`, `(2+3)(4+5) = 45`).
+- **Precedence-aware percentages** (`100+10% = 110`, `10×2+5% = 21`, `50%(20) = 10`).
+- **Live result preview** and crisp `ViewOverlay` ghost transition when committing with `=`.
+- **Calculation history** persisted with Room, grouped by date (`Today`, `Yesterday`, date), inside a `ViewDragHelper`-backed `TopSheetContainer`.
+  - Tap a past calculation to reuse its result.
+  - Clear all history with confirmation from the overflow menu.
+  - Back button closes the history panel before exiting the app.
+- **Clean 5×4 Material 3 keypad** with light, dark, and system default themes.
+- **Keep screen on / allow screen sleep** toggle in Settings.
+- **English and Spanish** localization.
 
 ## Project Structure
-- `app/src/main/java/com/eduar2tc/calculator/`  
-  - `ui/activities/` — Main activities (MainActivity, SettingsActivity)
-  - `ui/controllers/` — UI controllers and logic
-  - `ui/behavior/` — Custom behaviors (TopSheetBehavior)
-  - `ui/dialogs/` — Custom dialogs
-  - `ui/validators/` — Operation validators
-  - `data/` — Room persistence classes (Calculation, CalculationDao, CalculationRepository)
-  - `viewmodel/` — ViewModels for history
-  - `utils/` — Various utilities
-- `app/src/main/res/` — Resources (layouts, drawables, values, themes)
+
+```text
+app/src/main/java/com/eduar2tc/calculator/
+├── CalculatorCoreManager.java       # Thread-safe singleton for CalculatorCore
+├── core/                            # Pure Java math engine (no Android dependency)
+│   ├── CalculatorCore.java
+│   ├── ValidationException.java
+│   ├── evaluator/                   # Tokenizer, Token, ShuntingYardParser, RPNEvaluator, ExpressionValidator, Operation
+│   ├── formatter/                   # NumberFormatter, DecimalNumberFormatter
+│   └── registry/                    # OperationRegistry, OperationFunction, BasicOperation, NumberFormatterRegistry
+├── data/                            # Room database, DAO, entity, repository
+├── models/                          # Calculation, HistoryUiItem
+├── viewmodel/                       # CalculatorViewModel, CalculatorUiState, HistoryViewModel
+├── adapters/                        # HistoryAdapter (ListAdapter + async DiffUtil)
+├── ui/
+│   ├── activities/                  # MainActivity, SettingsActivity
+│   ├── controllers/                 # AnimationController, HistoryUIController, TextSizeController
+│   ├── dialogs/                     # CustomDialog (theme picker, privacy policy)
+│   ├── validators/                  # OperationValidator
+│   └── widgets/                     # TopSheetContainer (ViewDragHelper + NestedScrollingParent3)
+└── utils/                           # DecimalTextWatcher, InputFormat, PerformOperations, HistoryUtils, SharePrefs
+```
 
 ## Installation
-1. Clone the repository
-2. Open the project in Android Studio
-3. Sync dependencies and build
-4. Run on an Android device/emulator
 
-## Usage
-- Enter operations in the main field
-- The result is shown automatically
-- Press the equal (=) button to save to history
-- Access history by sliding the Top Sheet or from the menu
-- Customize gesture sensitivity and colors in Settings
+1. Clone the repository.
+2. Open it in Android Studio (AGP 8.10, compileSdk/targetSdk 35, minSdk 24, Java 11).
+3. Sync Gradle dependencies and build.
+4. Run on an Android device or emulator.
 
-## Customization
-- Modify colors in the XML theme and values files
-- Adjust gesture sensitivity in the settings screen
+## Running Tests
 
-## Best Practices
-- MVVM architecture to separate UI and logic
-- Persistence with Room
-- Themes and colors defined in XML for dynamic changes
-- Decoupled animations in controllers
+```bash
+./gradlew testDebugUnitTest
+```
+
+Unit tests cover the `BigDecimal` core engine, parentheses & implicit multiplication, percentages, tokenizer, expression validator, and smart parenthesis insertion.
 
 ## Credits
-Developed by Eduar2tc
+
+Developed by [Eduar2TC](https://github.com/Eduar2TC).
 
 ---
 
