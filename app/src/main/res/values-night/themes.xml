@@ -5,7 +5,7 @@
         Superficies oscuras con buen contraste
     -->
 
-    <style name="Theme.Calculator" parent="Theme.Material3.Dark">
+    <style name="Theme.Calculator" parent="Theme.Material3.Dark.NoActionBar">
         <!-- M3 Primary — botones operadores derechos (dark: azul brillante) -->
         <item name="colorPrimary">@color/buttons_operators_right_color</item>
         <item name="colorOnPrimary">@color/buttons_text_right_color</item>
@@ -61,7 +61,6 @@
         <item name="android:colorControlActivated">@color/settings_accent_color</item>
         <item name="colorControlActivated">@color/settings_accent_color</item>
         <item name="colorSecondary">@color/settings_accent_color</item>
-        <item name="sliderStyle">@style/Widget.Settings.Slider</item>
     </style>
 
     <!-- ══════════════════════════════════════════════
@@ -73,13 +72,6 @@
         <item name="titleTextColor">@color/settings_toolbar_title_color</item>
         <item name="android:drawableTint">@color/settings_toolbar_title_color</item>
         <item name="android:colorControlNormal">@color/settings_toolbar_title_color</item>
-    </style>
-
-    <style name="Widget.Settings.Slider" parent="Widget.Material3.Slider">
-        <item name="trackHeight">4dp</item>
-        <item name="thumbColor">@color/settings_accent_color</item>
-        <item name="trackColorActive">@color/settings_accent_color</item>
-        <item name="trackColorInactive">@color/slider_track_inactive</item>
     </style>
 
     <!-- M3 pill-shape para botones de calculadora -->

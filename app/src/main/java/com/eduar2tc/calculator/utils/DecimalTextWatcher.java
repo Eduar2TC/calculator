@@ -3,20 +3,23 @@ package com.eduar2tc.calculator.utils;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
 
+/**
+ * Formats numeric tokens in the calculator input with thousands separators (',') using exact
+ * string manipulation (avoiding {@code double} precision loss) and normalizes operator sequences
+ * while preserving parentheses for grouping and implicit multiplication.
+ */
 public class DecimalTextWatcher implements TextWatcher {
+    private static final String BINARY_OPERATORS = "+−×÷%";
+    private static final char MATH_MINUS = '−';
+    private static final char OPEN_PAREN = '(';
+    private static final char CLOSE_PAREN = ')';
+
     private final EditText editText;
-    private final DecimalFormat decimalFormat;
+    private boolean isFormatting = false;
 
     public DecimalTextWatcher(EditText editText) {
         this.editText = editText;
-        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.US);
-        symbols.setGroupingSeparator(',');
-        symbols.setDecimalSeparator('.');
-        decimalFormat = new DecimalFormat("#,###.########", symbols);
     }
 
     @Override
@@ -27,74 +30,162 @@ public class DecimalTextWatcher implements TextWatcher {
 
     @Override
     public void afterTextChanged(Editable editable) {
+        if (isFormatting) return;
+
         String original = editable.toString();
         if (original.isEmpty()) return;
-        editText.removeTextChangedListener(this);
+
+        isFormatting = true;
         try {
-            int cursor = editText.getSelectionStart();
+            int originalCursor = Math.max(0, editText.getSelectionStart());
+            int nonCommaCharsBeforeCursor = countNonCommaChars(original, originalCursor);
+
             String clean = original.replace(",", "");
-            String[] tokens = clean.split("(?<=[+\\−×÷%])|(?=[+\\−×÷%])");
-            StringBuilder result = new StringBuilder();
-            String ops = "+−×÷%";
-            for (String token : tokens) {
-                if (token.isEmpty()) continue;
-                if (!token.matches("[+\\−×÷%]")) {
-                    result.append(formatNumber(token));
-                    continue;
-                }
-                int len = result.length();
-                if (len == 0 && token.equals("−")) {
-                    result.append(token); // allow initial '-'
-                    continue;
-                }
-                if (len == 0) continue;
-                char prev = result.charAt(len - 1);
-                boolean prevIsOp = ops.indexOf(prev) >= 0;
-                if (!prevIsOp) {
-                    result.append(token);
-                    continue;
-                }
-                if (token.equals("-") && prev != '−') {
-                    result.append(token); // allow op + '-'
-                    continue;
-                }
-                if (!token.equals("−") && prev != token.charAt(0)) {
-                    result.setCharAt(len - 1, token.charAt(0)); // replace previous op
-                }
-                // else: ignore repeated op or double '-'
+            String formatted = sanitizeAndFormatExpression(clean);
+
+            if (!formatted.equals(original)) {
+                editable.replace(0, editable.length(), formatted);
+                int newCursor = findCursorIndex(formatted, nonCommaCharsBeforeCursor);
+                editText.setSelection(newCursor);
             }
-            String finalStr = result.toString();
-            editText.setText(finalStr);
-            int diff = finalStr.length() - original.length();
-            int newCursor = Math.max(0, Math.min(finalStr.length(), cursor + diff));
-            editText.setSelection(newCursor);
-        } catch (Exception e) {
-            // do nothing
+        } finally {
+            isFormatting = false;
         }
-        editText.addTextChangedListener(this);
     }
 
+    private String sanitizeAndFormatExpression(String clean) {
+        String[] tokens = clean.split("(?<=[+\\−×÷%()])|(?=[+\\−×÷%()])");
+        StringBuilder result = new StringBuilder(clean.length() + 8);
 
-    private String formatNumber(String number) {
-        if (number.isEmpty() || number.equals("−")) return number;
-        // If it ends with . or .0 or .00 etc, don't fully format - return as is
-        if (number.endsWith(".") || number.matches(".*\\.0+$")) {
-            return number;
+        for (String token : tokens) {
+            if (token.isEmpty()) continue;
+
+            if (token.length() == 1) {
+                char c = token.charAt(0);
+                if (c == OPEN_PAREN || c == CLOSE_PAREN) {
+                    result.append(c);
+                    continue;
+                }
+                if (BINARY_OPERATORS.indexOf(c) >= 0) {
+                    appendOperator(result, c);
+                    continue;
+                }
+            }
+
+            result.append(formatNumberToken(token));
         }
-        // If it ends with a dot and has only one dot at end, keep it and format the rest
-        if (number.endsWith(".") && number.indexOf('.') == number.length() - 1) {
-            try {
-                double parsed = Double.parseDouble(number.substring(0, number.length() - 1));
-                return decimalFormat.format(parsed) + ".";
-            } catch (Exception e) {
-                return number;
+
+        return result.toString();
+    }
+
+    private void appendOperator(StringBuilder result, char op) {
+        int len = result.length();
+        if (len == 0) {
+            if (op == MATH_MINUS) {
+                result.append(op);
+            }
+            return;
+        }
+
+        char prev = result.charAt(len - 1);
+        if (prev == OPEN_PAREN) {
+            // Only unary minus is allowed immediately after '('.
+            if (op == MATH_MINUS) {
+                result.append(op);
+            }
+            return;
+        }
+
+        boolean prevIsOp = BINARY_OPERATORS.indexOf(prev) >= 0;
+        if (!prevIsOp) {
+            // Digits, ')' and anything else can be followed by any operator.
+            result.append(op);
+            return;
+        }
+
+        // Allow trailing '%' to be followed by any binary operator (e.g. "50%+10", "50%×2").
+        if (prev == '%' && op != '%') {
+            result.append(op);
+            return;
+        }
+
+        // Allow unary minus after +, ×, ÷ (e.g. "5×−3", "5+−3").
+        if (op == MATH_MINUS && prev != MATH_MINUS) {
+            result.append(op);
+            return;
+        }
+
+        // Replace previous operator when typing a different non-minus operator.
+        if (op != MATH_MINUS && prev != op) {
+            result.setCharAt(len - 1, op);
+        }
+    }
+
+    private String formatNumberToken(String token) {
+        if (token.isEmpty() || token.equals("−")) {
+            return token;
+        }
+
+        // Preserve scientific notation results returned from CalculatorCore (e.g. 1.23E+12).
+        if (token.indexOf('E') >= 0 || token.indexOf('e') >= 0) {
+            return token;
+        }
+
+        int dotIndex = token.indexOf('.');
+        String intPart = dotIndex >= 0 ? token.substring(0, dotIndex) : token;
+        String decPart = dotIndex >= 0 ? token.substring(dotIndex) : "";
+
+        intPart = stripRedundantLeadingZeros(intPart);
+        String groupedInt = addThousandsSeparator(intPart);
+
+        return groupedInt + decPart;
+    }
+
+    private String stripRedundantLeadingZeros(String intPart) {
+        if (intPart.length() <= 1) return intPart;
+        int firstNonZero = 0;
+        while (firstNonZero < intPart.length() - 1 && intPart.charAt(firstNonZero) == '0') {
+            firstNonZero++;
+        }
+        return intPart.substring(firstNonZero);
+    }
+
+    private String addThousandsSeparator(String intPart) {
+        int len = intPart.length();
+        if (len <= 3) return intPart;
+
+        StringBuilder sb = new StringBuilder(len + len / 3);
+        for (int i = 0; i < len; i++) {
+            if (i > 0 && (len - i) % 3 == 0) {
+                sb.append(',');
+            }
+            sb.append(intPart.charAt(i));
+        }
+        return sb.toString();
+    }
+
+    private int countNonCommaChars(String text, int endExclusive) {
+        int count = 0;
+        int limit = Math.min(endExclusive, text.length());
+        for (int i = 0; i < limit; i++) {
+            if (text.charAt(i) != ',') {
+                count++;
             }
         }
-        try {
-            double parsed = Double.parseDouble(number);
-            return decimalFormat.format(parsed);
-        } catch (Exception e) {
-            return number;
+        return count;
+    }
+
+    private int findCursorIndex(String formatted, int targetNonCommaCount) {
+        if (targetNonCommaCount <= 0) return 0;
+        int count = 0;
+        for (int i = 0; i < formatted.length(); i++) {
+            if (formatted.charAt(i) != ',') {
+                count++;
+                if (count == targetNonCommaCount) {
+                    return i + 1;
+                }
+            }
         }
+        return formatted.length();
     }
 }

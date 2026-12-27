@@ -7,60 +7,56 @@ import android.util.TypedValue;
 import android.widget.EditText;
 
 public class TextSizeController {
-    private final EditText editText;
-    private final float originalTextSize;
-    private final Resources resources;
+    private static final float MAX_TEXT_SIZE_SP = 64f;
+    private static final float MIN_TEXT_SIZE_SP = 40f;
 
-    private static final float MAX_TEXT_SIZE_SP = 70f;
-    private static final float MIN_TEXT_SIZE_SP = 45f;
+    private final EditText editText;
+    private final Resources resources;
+    private final Paint measurePaint = new Paint();
 
     public TextSizeController(EditText editText) {
         this.editText = editText;
-        this.originalTextSize = editText.getTextSize();
         this.resources = editText.getResources();
     }
 
+    /**
+     * Computes the exact pixel text size that {@link #adjustTextSize} will assign to {@code text}.
+     */
+    public float measureTargetTextSizePx(CharSequence text) {
+        float maxSizePx = spToPx(MAX_TEXT_SIZE_SP);
+        int maxWidth = editText.getWidth() - editText.getPaddingLeft() - editText.getPaddingRight();
+        if (maxWidth <= 0 || text == null || text.length() == 0) {
+            return maxSizePx;
+        }
+
+        float minSizePx = spToPx(MIN_TEXT_SIZE_SP);
+        measurePaint.set(editText.getPaint());
+        measurePaint.setTextSize(maxSizePx);
+
+        float textWidth = measurePaint.measureText(text.toString());
+        return (textWidth > maxWidth && textWidth > 0f)
+                ? Math.max(minSizePx, maxSizePx * (maxWidth / textWidth))
+                : maxSizePx;
+    }
+
     public void adjustTextSize(Editable editable) {
-        Paint textPaint = editText.getPaint();
-        int maxWidth = editText.getWidth();
-        if (maxWidth <= 0) return;
+        if (editText.getWidth() <= 0 || editable == null) return;
 
-        float textWidth = textPaint.measureText(editable.toString());
-
-        if (textWidth > maxWidth) {
-            float newSize = textPaint.getTextSize() * (maxWidth / textWidth);
-            float minSizePx = TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_SP,
-                    MIN_TEXT_SIZE_SP,
-                    resources.getDisplayMetrics()
-            );
-
-            if (newSize < minSizePx) {
-                editText.setTextSize(TypedValue.COMPLEX_UNIT_SP, MIN_TEXT_SIZE_SP);
-            } else {
-                editText.setTextSize(TypedValue.COMPLEX_UNIT_PX, newSize);
-            }
-        } else {
-            editText.setTextSize(TypedValue.COMPLEX_UNIT_SP, MAX_TEXT_SIZE_SP);
+        float targetSize = measureTargetTextSizePx(editable);
+        if (Math.abs(editText.getTextSize() - targetSize) > 0.5f) {
+            editText.setTextSize(TypedValue.COMPLEX_UNIT_PX, targetSize);
         }
     }
 
-    public void adjustTextSizeWhenPressBack(Editable editable) {
-        Paint textPaint = editText.getPaint();
-        int maxWidth = editText.getWidth();
-        if (maxWidth <= 0) return;
-
-        int maxDigits = (int) (maxWidth / textPaint.measureText("0"));
-        if (editable.length() <= maxDigits) {
-            restoreOriginalTextSize();
-        }
+    public void resetToDefault() {
+        editText.setTextSize(TypedValue.COMPLEX_UNIT_SP, MAX_TEXT_SIZE_SP);
     }
 
-    private void restoreOriginalTextSize() {
-        float currentTextSize = editText.getTextSize();
-        if (currentTextSize < originalTextSize) {
-            float newSize = currentTextSize + (originalTextSize - currentTextSize) * 0.1f;
-            editText.setTextSize(TypedValue.COMPLEX_UNIT_PX, newSize);
-        }
+    private float spToPx(float sp) {
+        return TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP,
+                sp,
+                resources.getDisplayMetrics()
+        );
     }
 }
