@@ -19,21 +19,30 @@ public class TextSizeController {
         this.resources = editText.getResources();
     }
 
-    public void adjustTextSize(Editable editable) {
-        int maxWidth = editText.getWidth() - editText.getPaddingLeft() - editText.getPaddingRight();
-        if (maxWidth <= 0 || editable == null) return;
-
+    /**
+     * Computes the exact pixel text size that {@link #adjustTextSize} will assign to {@code text}.
+     */
+    public float measureTargetTextSizePx(CharSequence text) {
         float maxSizePx = spToPx(MAX_TEXT_SIZE_SP);
-        float minSizePx = spToPx(MIN_TEXT_SIZE_SP);
+        int maxWidth = editText.getWidth() - editText.getPaddingLeft() - editText.getPaddingRight();
+        if (maxWidth <= 0 || text == null || text.length() == 0) {
+            return maxSizePx;
+        }
 
+        float minSizePx = spToPx(MIN_TEXT_SIZE_SP);
         measurePaint.set(editText.getPaint());
         measurePaint.setTextSize(maxSizePx);
 
-        float textWidth = measurePaint.measureText(editable.toString());
-        float targetSize = (textWidth > maxWidth && textWidth > 0f)
+        float textWidth = measurePaint.measureText(text.toString());
+        return (textWidth > maxWidth && textWidth > 0f)
                 ? Math.max(minSizePx, maxSizePx * (maxWidth / textWidth))
                 : maxSizePx;
+    }
 
+    public void adjustTextSize(Editable editable) {
+        if (editText.getWidth() <= 0 || editable == null) return;
+
+        float targetSize = measureTargetTextSizePx(editable);
         if (Math.abs(editText.getTextSize() - targetSize) > 0.5f) {
             editText.setTextSize(TypedValue.COMPLEX_UNIT_PX, targetSize);
         }

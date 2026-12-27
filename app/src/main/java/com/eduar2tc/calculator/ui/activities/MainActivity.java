@@ -145,8 +145,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initializeControllers() {
-        animationController = new AnimationController(editText, textViewResult);
         textSizeController = new TextSizeController(editText);
+        animationController = new AnimationController(
+                findViewById(R.id.textViewContainer),
+                editText,
+                textViewResult,
+                textSizeController
+        );
     }
 
     private void initializeBackNavigation() {
@@ -311,7 +316,7 @@ public class MainActivity extends AppCompatActivity {
 
         for (int i = 0; i < editable.length(); i++) {
             char c = editable.charAt(i);
-            if (c == '+' || c == '−' || c == '×' || c == '÷' || c == '%' || c == '.' || c == '(' || c == ')') {
+            if (c == '+' || c == '×' || c == '÷' || c == '%' || c == '(' || c == ')') {
                 editable.setSpan(
                         new OperatorSpan(marginPx, operatorSizePx),
                         i,
